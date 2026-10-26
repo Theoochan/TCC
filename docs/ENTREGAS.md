@@ -120,7 +120,7 @@ CPF duplicado é recusado pela restrição de unicidade.
 
 ---
 
-## E4 — Carrinho · M 🔄
+## E4 — Carrinho · M ✅
 
 | | |
 |---|---|
@@ -136,7 +136,8 @@ CPF duplicado é recusado pela restrição de unicidade.
 - [x] Carrinho **persistente**: sobrevive a logout e a novos acessos (D-09)
 - [x] Exibe o preço **vigente** do catálogo, sem congelar nada — o subtotal é calculado na
   consulta, a cada exibição
-- [ ] Contador de itens no cabeçalho
+- [x] Contador de itens no cabeçalho — conta **peças**, não linhas; a leitura é feita pelo
+  `topo.php`, para nenhuma página precisar lembrar
 
 **Demonstra:** adicionar peças, sair, voltar no dia seguinte e encontrar a sacola como
 estava.
@@ -293,9 +294,9 @@ Corre em paralelo, não depende de código.
 ```
 E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9
                  │
-                 └──> E3 ✅ ──> E4 ──> E5 ──> E6
-                                 │      │
-                                 └──────┴───> E7 ──> E8
+                 └──> E3 ✅ ──> E4 ✅ ──> E5 ──> E6
+                                 │         │
+                                 └─────────┴───> E7 ──> E8
 
 E10 corre em paralelo, a qualquer momento
 ```

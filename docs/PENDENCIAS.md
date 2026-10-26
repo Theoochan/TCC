@@ -95,7 +95,7 @@ EXPORTAR` e `FIM DA SEÇÃO DE TRABALHO`.
 
 Ainda não começados. Material que já existe pronto para virar slide:
 
-- `DECISOES.md` — 44 decisões com alternativas descartadas; a seção "Alternativas
+- `DECISOES.md` — 45 decisões com alternativas descartadas; a seção "Alternativas
   descartadas" de cada uma responde a "por que não fizeram de outro jeito?"
 - `D-38` — o padrão de projeto adotado (Table Data Gateway, Fowler), com a comparação
   contra modelo único e contra agregados de DDD
@@ -109,7 +109,7 @@ Ainda não começados. Material que já existe pronto para virar slide:
 
 ### DG-01 🟡 Substituir as três imagens de diagrama
 As especificações estão escritas no `TCC.md` (2.1, 2.3.1 e 2.4.1) e conferem com as
-44 decisões. Falta reproduzi-las nas ferramentas e trocar os PNG em `docs/diagramas/`:
+45 decisões. Falta reproduzi-las nas ferramentas e trocar os PNG em `docs/diagramas/`:
 
 - **2.1 Diagrama geral** — árvore de módulos (8 cadastros, 4 movimentações, 5 relatórios)
 - **2.3 Diagrama de classes** — 13 classes, operações próprias e multiplicidades (Astah)
@@ -125,6 +125,10 @@ identidade. E acrescentar ao texto da seção a frase que liga diagrama e códig
 > implementação adota *Table Data Gateway*, com métodos estáticos por tabela, de modo que as
 > chaves que o objeto carregaria aparecem como parâmetros no código: `galeria()` do diagrama
 > corresponde a `ProdutoCor::galeria($produtoId, $corId)`.
+
+**Operações novas na tabela da 2.3, a levar para o diagrama (E4, 2026-10-26):**
+`CarrinhoItem` ganhou `total()`, `aviso()` e `avisoEstoque()` (D-45). A tabela de operações
+do `TCC.md` já está atualizada; falta o diagrama no Astah acompanhar.
 
 ### DG-02 ⚪ Diagrama de casos de uso ausente
 A seção 2.2 tem apenas o parágrafo teórico, e a 1.4.1 afirma que cada requisito "inclui

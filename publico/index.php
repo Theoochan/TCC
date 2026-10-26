@@ -54,7 +54,10 @@ $rotas = [
     '/termos'    => 'paginas/termos.php',
 
     // Sacola — toda rota /sacola exige login (verificação abaixo)
+    '/sacola'           => 'paginas/sacola.php',
     '/sacola/adicionar' => 'paginas/sacola/adicionar.php',
+    '/sacola/alterar'   => 'paginas/sacola/alterar.php',
+    '/sacola/remover'   => 'paginas/sacola/remover.php',
     // '/pedidos'   => 'paginas/pedidos.php',
 
     // Painel

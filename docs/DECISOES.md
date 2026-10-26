@@ -2069,6 +2069,47 @@ conferido — e, por consequência, como tratar as ações que hoje são simples
 
 ---
 
+## D-45 — Estoque na sacola: aviso só quando baixo, e limite no campo
+**Pendência:** — (decisão de interface) · **Data:** 2026-10-26 · **Complementa:** D-09 · **Altera:** `ENTREGAS.md` E4
+
+**Contexto:** a regra 11 da seção 2.4.1 já previa "avisos de estoque baixo", fixando que
+toda quantidade mostrada ao cliente é a **disponível**, nunca `qtd_estoque`. Faltava decidir
+quando e como mostrar. A sacola da E4 só avisava diante de problema — esgotado, fora de
+linha, quantidade maior que o disponível —, e nada dizia ao cliente que um item estava
+perto de acabar.
+
+**Decisão:**
+
+1. A sacola mostra **"Últimas N unidade(s)"** quando o disponível está entre 1 e o limite
+   `ESTOQUE_BAIXO`, constante de `config.php`, hoje **3**. O aviso sai de
+   `CarrinhoItem::avisoEstoque()`, que devolve o texto ou vazio, no mesmo molde de
+   `aviso()`. Aparece em tom neutro, e só quando não há problema: o tijolo fica reservado
+   para o que impede a compra.
+2. O campo de quantidade recebe `max` igual ao disponível, e o navegador barra o valor acima
+   antes do envio. É conforto: a conferência que protege continua em
+   `CarrinhoItem::alterarQuantidade()`.
+3. O número sai de `VarianteProduto::quantidadeDisponivel()`, como manda a regra 11.
+
+**Alternativas descartadas:**
+
+- *Mostrar sempre o número disponível* ("4 disponíveis"). Informação completa, mas expõe a
+  qualquer visitante o estoque inteiro da loja, item por item, sem ganho para quem compra
+  quando há folga.
+- *Só o limite no campo, sem texto.* O cliente descobriria o limite ao tentar aumentar a
+  quantidade, sem saber por quê.
+- *O mesmo indicador na página de produto.* Sem JavaScript, a página não sabe que tamanho foi
+  marcado até o envio, e teria de mostrar um aviso por tamanho sob os botões. Fica para a
+  camada de Alpine.js da E9.
+
+**Consequências:**
+
+- Com o disponível em zero, o `max` fica abaixo do `min` e o campo não aceita valor: o único
+  caminho para o item esgotado é **Remover**, que é o que o aviso "Esgotado no momento" pede.
+- Na E5, quando `quantidadeDisponivel()` passar a descontar reservas, aviso e limite
+  acompanham sem alteração.
+
+---
+
 ## Fora de escopo
 
 Recursos avaliados e deliberadamente não incluídos. Estar aqui é uma escolha defendida,

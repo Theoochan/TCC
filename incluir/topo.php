@@ -4,6 +4,14 @@
 // A página define $titulo antes de incluir este arquivo.
 
 $aviso = pegarAviso();
+
+// Peças na sacola, para o contador do menu. Só leitura para exibir: a regra
+// de contar peças, e não linhas, está em CarrinhoItem::contarPecas().
+// Feito aqui, e não em cada página, para nenhuma página precisar lembrar.
+$pecasNaSacola = 0;
+if (estaLogado()) {
+    $pecasNaSacola = CarrinhoItem::contarPecas($_SESSION['usuario_id']);
+}
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -48,7 +56,9 @@ $aviso = pegarAviso();
                 class="rotulo w-56 bg-transparent border-b border-[#f4ecd8]/50 text-[#f4ecd8] text-xs uppercase tracking-[0.16em] placeholder:text-[#f4ecd8]/60 py-1 focus:outline-none focus:border-[#f4ecd8]">
         </form>
         <a href="/" class="hover:underline">Loja</a>
-        <a href="/sacola" class="hover:underline">Sacola</a>
+        <a href="/sacola" class="hover:underline">
+            Sacola<?php if ($pecasNaSacola > 0): ?> (<?= escapar($pecasNaSacola) ?>)<?php endif; ?>
+        </a>
 
         <?php if (estaLogado()): ?>
             <a href="/pedidos" class="hover:underline">Meus pedidos</a>

@@ -702,7 +702,7 @@ de negócio.
 | VarianteProduto | `disponivel()`, `quantidadeDisponivel()`, `baixarEstoque()`, `reporEstoque()` |
 | ImagemProduto | — |
 | FaixaFrete | `calcularPara(cep)` |
-| CarrinhoItem | `incluir()`, `alterarQuantidade()`, `remover()` |
+| CarrinhoItem | `incluir()`, `alterarQuantidade()`, `remover()`, `total()`, `aviso()`, `avisoEstoque()` |
 | Venda | `abrirCheckout()`, `calcularTotal()`, `reservarEstoque()`, `liberarReserva()`, `avancarSituacao()`, `registrarEnvio()`, `cancelar()`, `devolver()` |
 | VendaItem | `calcularSubtotal()` |
 | Pagamento | `iniciarCobranca()`, `confirmar()`, `recusar()`, `expirar()`, `estornar()`, `parcelasPermitidas()` |

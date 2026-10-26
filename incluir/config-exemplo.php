@@ -44,3 +44,6 @@ const ARREPENDIMENTO_DIAS = 7;
 // D-20: versão dos termos aceitos no cadastro, gravada em usuario.versao_termos.
 // O texto da versão ainda não existe — pendência DOC-08.
 const TERMOS_VERSAO = '1.0';
+
+// D-45: a partir de quantas unidades disponíveis a sacola avisa "últimas unidades".
+const ESTOQUE_BAIXO = 3;

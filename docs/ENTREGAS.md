@@ -131,9 +131,11 @@ CPF duplicado é recusado pela restrição de unicidade.
   Tamanho escolhido por rádio, sem JavaScript; a quantidade total na sacola não passa do
   disponível, conferido por `VarianteProduto::quantidadeDisponivel()`; visitante sem login
   vê "Entre para comprar" e volta ao produto depois de entrar
-- [ ] Alterar quantidade e remover item
-- [ ] Carrinho **persistente**: sobrevive a logout e a novos acessos (D-09)
-- [ ] Exibe o preço **vigente** do catálogo, sem congelar nada
+- [x] Alterar quantidade e remover item, ambos por `POST` (D-44); a sacola avisa estoque
+  baixo e limita o campo de quantidade ao disponível (D-45)
+- [x] Carrinho **persistente**: sobrevive a logout e a novos acessos (D-09)
+- [x] Exibe o preço **vigente** do catálogo, sem congelar nada — o subtotal é calculado na
+  consulta, a cada exibição
 - [ ] Contador de itens no cabeçalho
 
 **Demonstra:** adicionar peças, sair, voltar no dia seguinte e encontrar a sacola como

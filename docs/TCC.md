@@ -220,9 +220,10 @@ produtos com categorias semelhantes pré-definidas.
 
 prioridade: Essencial.
 
-O sistema deve receber e processar a confirmação de pagamento enviada pelo provedor,
+O sistema deve processar a confirmação de pagamento, simulada na tela do pedido,
 registrando a data e hora da confirmação, dando baixa definitiva no estoque reservado e
-promovendo o pedido ao estado "pago".
+promovendo o pedido ao estado "pago". A recusa simulada mantém o pedido aguardando
+pagamento e permite nova tentativa, com todas as tentativas registradas.
 
 O processamento deve ser **idempotente**: a mesma confirmação, recebida mais de uma vez,
 não pode produzir baixa de estoque duplicada nem alterar o pedido mais de uma vez.
@@ -703,9 +704,9 @@ de negócio.
 | ImagemProduto | — |
 | FaixaFrete | `calcularPara(cep)` |
 | CarrinhoItem | `incluir()`, `alterarQuantidade()`, `remover()`, `total()`, `aviso()`, `avisoEstoque()` |
-| Venda | `abrirCheckout()`, `calcularTotal()`, `reservarEstoque()`, `liberarReserva()`, `avancarSituacao()`, `registrarEnvio()`, `cancelar()`, `devolver()` |
+| Venda | `abrirCheckout()`, `confirmar()`, `calcularTotal()`, `expirar()`, `avancarSituacao()`, `registrarEnvio()`, `cancelar()`, `devolver()` |
 | VendaItem | `calcularSubtotal()` |
-| Pagamento | `iniciarCobranca()`, `confirmar()`, `recusar()`, `expirar()`, `estornar()`, `parcelasPermitidas()` |
+| Pagamento | `registrar()`, `recusar()`, `estornar()`, `parcelasPermitidas()` |
 | EntradaEstoque | `registrar()` |
 
 Multiplicidades:

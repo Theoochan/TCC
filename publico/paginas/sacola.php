@@ -76,6 +76,16 @@ require __DIR__ . '/../../incluir/topo.php';
         <span class="titulo text-2xl font-bold"><?= escapar(dinheiro($total)) ?></span>
     </div>
     <p class="italic text-sm text-[#0f1e3d]/65 mt-2">O frete é calculado no fechamento do pedido.</p>
+
+    <!-- Fechar o pedido reserva as peças por 15 minutos (D-01). Um pedido não pago
+         por cliente: se houver outro aguardando, ele é cancelado (D-31). -->
+    <form method="post" action="/checkout/abrir" class="mt-8">
+        <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
+        <button type="submit"
+                class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-6 py-4 w-full cursor-pointer hover:bg-[#a63a2a]">
+            Fechar pedido
+        </button>
+    </form>
 <?php endif; ?>
 
 <?php

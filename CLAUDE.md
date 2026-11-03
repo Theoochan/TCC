@@ -10,6 +10,12 @@ só escreva depois que ele concordar. Código que ele não entendeu ou não apro
 não entra no projeto — nem o detalhe acrescentado "de passagem": o que não foi
 combinado é apontado antes, não escrito.
 
+**Ritmo: uma entrega por vez, inteira.** A entrega é discutida de uma vez — desenho,
+código proposto, escolhas e conceitos novos —, e ele corta o que for gordura durante a
+discussão. Aprovada, o código sai de uma vez, com o fluxo de testes. O prazo é curto
+(banca em 1º/12/2026, ~2 h de código por semana): propostas diretas, e explicação longa só
+para o que ele vai defender na banca.
+
 Antes de rodar qualquer comando, diga qual é e o que faz. Comandos que alteram
 o ambiente — criar ou recriar banco, instalar, mudar configuração — continuam
 propostos para ele executar. Diagnóstico só de leitura pode ser executado,
@@ -36,6 +42,10 @@ união, atributos tipados, `match`.
 estáticos, `if`/`foreach`, PDO com `prepare`/`execute`. Um conceito novo por
 vez, nomeado quando aparece.
 
+Siga o padrão do código existente. Método curto, que faz uma coisa; operação grande
+vira um método que orquestra passos com nome. Antes de propor, pergunte-se se o que
+escreveu deveria estar modularizado.
+
 Prefira a solução que ele consegue ler, não a mais robusta. Quando houver
 escolha entre o correto e o simples, apresente as duas e deixe ele decidir.
 
@@ -43,7 +53,7 @@ escolha entre o correto e o simples, apresente as duas e deixe ele decidir.
 
 Antes de sugerir qualquer coisa, leia:
 
-- `docs/DECISOES.md` — 45 decisões, com as alternativas descartadas
+- `docs/DECISOES.md` — 47 decisões, com as alternativas descartadas
 - `docs/PENDENCIAS.md` — o que ainda falta decidir
 - `docs/ENTREGAS.md` — as onze entregas até o MVP, e o que verificar em cada
 - `docs/TCC.md` — o documento acadêmico e a especificação do modelo

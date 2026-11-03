@@ -199,7 +199,7 @@ edição limitada são conteúdo configurável da vitrine, sem vínculo com o ca
 ---
 
 ## D-06 — Gateway atrás de uma porta, entregue em duas fases
-**Pendência:** RQ-05 · **Data:** 2026-08-17
+**Pendência:** RQ-05 · **Data:** 2026-08-17 · **Revogada por:** D-46
 
 **Contexto:** era preciso decidir entre integrar um gateway real em sandbox ou simular o
 pagamento, sabendo que o objetivo é primeiro garantir os demais requisitos e só depois
@@ -393,7 +393,7 @@ foram ordenados por gravidade.
 ---
 
 ## D-10 — Entrega em três fases; preço é único por produto
-**Pendência:** RQ-15 · **Data:** 2026-08-17
+**Pendência:** RQ-15 · **Data:** 2026-08-17 · **Revista por:** D-46 (fase 1 sem gateway; fase 2 sem provedor nem webhook)
 
 **Contexto:** era preciso fixar a ordem de entrega, já que decisões anteriores (D-06,
 hospedagem) pressupõem faseamento, e definir se o preço pode variar por variante ou por
@@ -2107,6 +2107,133 @@ perto de acabar.
   caminho para o item esgotado é **Remover**, que é o que o aviso "Esgotado no momento" pede.
 - Na E5, quando `quantidadeDisponivel()` passar a descontar reservas, aviso e limite
   acompanham sem alteração.
+
+---
+
+## D-46 — Pagamento simulado na tela do pedido, sem gateway
+**Pendência:** — (mudança de escopo) · **Data:** 2026-10-26 · **Revoga:** D-06 · **Revê:** D-10 ·
+**Altera:** RF008, `ENTREGAS.md` E5
+
+**Contexto:** o D-06 previa uma interface `GatewayPagamento` com duas implementações — um
+`GatewayFake` assíncrono na fase 1 e um provedor real com webhook na fase 2. Ao iniciar a E5,
+dois fatos pesaram. Primeiro, a complexidade: interface e implementações intercambiáveis
+são orientação a objetos que o restante do projeto não usa, já que as classes são apenas
+agrupamento de métodos estáticos (D-38). Segundo, o prazo: a banca é em **1º de dezembro de
+2026** e a disponibilidade para o código é de cerca de **duas horas por semana** — umas dez
+horas entre esta decisão e a defesa, com quatro entregas de código ainda abertas.
+
+**Decisão:**
+
+1. **Não há gateway** — nem fake, nem real. O pagamento é simulado na própria tela do
+   pedido, por dois botões: **aprovar** e **recusar**.
+2. **A venda continua em dois tempos.** Fechar o pedido cria a venda em
+   `aguardando_pagamento` e **reserva** o estoque por 15 minutos (D-01); a simulação de
+   pagamento confirma ou recusa. Permanecem o pedido pendente único (D-31), a verificação
+   de disponibilidade sob bloqueio (regra 10), a baixa e a mudança de situação na mesma
+   transação (regra 8) e a expiração da reserva.
+3. **Cada tentativa é uma linha em `pagamento`**, com método e parcelas (D-03). Uma recusa
+   permite tentar de novo, e as duas tentativas ficam registradas.
+4. **A idempotência passa a ser garantida pela situação do pedido:** a confirmação só age
+   se a venda ainda estiver em `aguardando_pagamento`. Confirmar duas vezes baixa o estoque
+   uma vez.
+5. A coluna `pagamento.id_externo` **permanece no esquema, sempre nula**. Removê-la
+   reabriria o DDL e os documentos que o descrevem, sem ganho para o prazo; ela fica como o
+   ponto onde um provedor real se encaixaria.
+
+**Alternativas descartadas:**
+
+- *Manter o `GatewayFake` com interface, como no D-06.* Três conceitos novos de uma vez —
+  interface, instância e polimorfismo — na entrega mais densa do projeto, para uma
+  intercambialidade que, sem a fase 2, nunca seria exercida.
+- *Gateway como classe de métodos estáticos.* Preservaria a separação do D-06 dentro da
+  regra de complexidade, mas mantém uma camada cujo único propósito era a troca pelo
+  provedor real — que deixa de existir.
+- *Venda em um clique, já paga.* O mais simples: um `INSERT` e um `UPDATE`. Descartada
+  porque eliminaria a reserva, a expiração, o pedido pendente único, a idempotência e a
+  tabela de pagamentos — exatamente o que o projeto tem de tecnicamente defensável, e o
+  critério de demonstração da E5: deixar expirar e ver o estoque voltar, recusar e tentar
+  de novo.
+
+**Consequências:**
+
+- O **RF008** deixa de falar em confirmação "enviada pelo provedor": a confirmação é
+  simulada na tela do pedido, e continua idempotente e sujeita a expiração.
+- A **fase 2 do D-10** perde o provedor de pagamento e o webhook; restam hospedagem com
+  HTTPS e o teste ao vivo.
+- Saem da E5 o `GatewayFake` e a ação compartilhada com o webhook. A verificação "disparar a
+  confirmação duas vezes" continua valendo, agora pela situação do pedido.
+- Na banca, a pergunta "e o pagamento real?" tem resposta: o esquema já tem o lugar
+  (`id_externo`), e a fronteira entre pedido e cobrança está no método de confirmação — é
+  ali que um provedor se ligaria.
+
+---
+
+## D-47 — Comportamento do checkout
+**Pendência:** — (decisão de comportamento e de implementação) · **Data:** 2026-10-26 ·
+**Complementa:** D-01, D-31, D-46 · **Altera:** `ENTREGAS.md` E2 e E5
+
+**Contexto:** com o gateway retirado (D-46), faltava fixar como o checkout se comporta em
+cada momento — fechar, pagar, recusar, expirar — e como a reserva entra na conta do
+disponível sem que dois clientes reservem a mesma peça.
+
+**Decisão:**
+
+1. **Fechar o pedido** exige sacola não vazia, cada item com a quantidade disponível e CEP do
+   cadastro com faixa de frete. **Um item com problema bloqueia o pedido inteiro.** O
+   endereço de entrega é sempre o do cadastro, copiado para a venda.
+2. **Um pedido não pago por cliente**, venha o novo pedido de onde vier: fechar outro cancela
+   o anterior (D-31). Voltar à sacola pelo link "Alterar pedido" não cancela nada.
+3. **A recusa não renova o prazo** da reserva: recusar de propósito não pode servir para
+   segurar uma peça indefinidamente.
+4. **Parcelas só no crédito**, com o campo escondido por CSS (`peer`) fora dele. Como campo
+   escondido continua sendo enviado, o servidor força 1 parcela fora do crédito.
+5. **Aprovado o pagamento, a sacola perde o que foi comprado**: para cada item do pedido,
+   subtrai-se a quantidade comprada, e a linha sai se chegar a zero. O que foi acrescentado
+   depois de fechar o pedido permanece.
+6. **A reserva conta só contra os outros clientes.** A sacola, a página de produto e a
+   conferência ao alterar quantidade descontam as reservas de terceiros, não as do próprio
+   cliente.
+7. **Expiração sem script.** A reserva vencida deixa de contar no mesmo instante, porque a
+   conta do disponível só considera reserva com prazo vigente. O pedido é marcado `expirado`
+   ao abrir o próximo pedido (`Venda::expirarVencidas()`), e a tela do pedido já trata o
+   vencido como inexistente.
+8. **Horário fixo no lugar do cronômetro**: "suas peças estão reservadas até 14:32". O
+   relógio que corre exige JavaScript e fica para a camada de Alpine.js da E9.
+9. **A trava antes da contagem.** O checkout lê a sacola com `SELECT ... FOR UPDATE` (regra
+   10) e só **depois**, em outra consulta, conta as reservas; usuário e frete são lidos
+   antes da transação. No nível de isolamento padrão do MySQL, as leituras comuns de uma
+   transação usam uma "foto" do banco tirada na primeira delas — e ela precisa ser de
+   depois da trava, para enxergar a reserva de quem fechou o pedido imediatamente antes.
+10. **Operação grande vira orquestrador.** `Venda::abrirCheckout()` e `Venda::confirmar()`
+    só chamam passos com nome, cada um com uma tarefa. Os passos usam a mesma conexão
+    (`conexao()` devolve sempre o mesmo PDO), e por isso participam da mesma transação.
+    `confirmar()` mora em `Venda`, e não em `Pagamento`, porque altera quatro tabelas (D-38).
+
+**Alternativas descartadas:**
+
+- *Fechar o pedido só com os itens disponíveis.* Surpreende quem não leu a mensagem: o
+  cliente pagaria um pedido diferente do que montou.
+- *Botão "desistir do pedido".* O D-01 prevê o cancelamento explícito, mas sem ele a reserva
+  se solta sozinha no prazo; e fechar outro pedido já cancela o anterior.
+- *Apagar a linha inteira da sacola na compra.* Jogaria fora a quantidade que o cliente
+  acrescentou depois de fechar o pedido.
+- *Rotina de expiração agendada.* Exigiria configurar o agendador de tarefas em cada máquina
+  de desenvolvimento, para um efeito que a consulta já produz sozinha.
+- *Contar as reservas na mesma consulta da trava*, numa subconsulta. Mais curto, mas a
+  subconsulta é leitura comum e poderia usar a "foto" anterior à trava — o bloqueio deixaria
+  de impedir a reserva dupla justamente quando ela importa.
+- *Listar na tela as tentativas recusadas.* O critério da E5 é que fiquem registradas; isso
+  se confere no banco.
+
+**Consequências:**
+
+- A regra 5 passou a viver em `VarianteProduto::sqlReservado()`, um trecho de SQL usado por
+  quatro consultas. A nota da E2 que dizia que só `quantidadeDisponivel()` mudaria estava
+  errada: mudaram também as consultas que o alimentam.
+- A E6 precisa chamar `Venda::expirarVencidas()` antes de listar os pedidos, senão mostra
+  como "aguardando" um pedido já vencido.
+- Pedido aberto às 23h55 vence às 00h10: o horário fixo não traz a data, o que é aceitável
+  numa janela de 15 minutos.
 
 ---
 

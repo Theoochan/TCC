@@ -35,6 +35,33 @@ class Usuario{
     }
 
 
+    //Nome e endereço do cadastro, copiados para a venda no checkout.
+    public static function buscar($id){
+        $sql =
+            'SELECT
+                id,
+                nome,
+                cep,
+                endereco,
+                numero,
+                complemento,
+                cidade,
+                uf
+            FROM usuario
+            WHERE id = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$id]);
+
+        $linha = $consulta->fetch();
+        if ($linha === false) {
+            return null;
+        }
+
+        return $linha;
+    }
+
+
     //Cria a conta de um comprador. Devolve a lista de erros encontrados;
     //lista vazia significa que a conta foi criada (D-43).
     public static function cadastrar($dados){

@@ -58,6 +58,11 @@ $rotas = [
     '/sacola/adicionar' => 'paginas/sacola/adicionar.php',
     '/sacola/alterar'   => 'paginas/sacola/alterar.php',
     '/sacola/remover'   => 'paginas/sacola/remover.php',
+
+    // Checkout — toda rota /checkout exige login (verificação abaixo)
+    '/checkout'         => 'paginas/checkout.php',
+    '/checkout/abrir'   => 'paginas/checkout/abrir.php',
+    '/checkout/pagar'   => 'paginas/checkout/pagar.php',
     // '/pedidos'   => 'paginas/pedidos.php',
 
     // Painel
@@ -87,6 +92,11 @@ if (str_starts_with($caminho, '/admin')) {
 
 // A sacola é da conta: sem login não há de quem ela seja (D-08, D-09)
 if (str_starts_with($caminho, '/sacola')) {
+    require __DIR__ . '/../incluir/protegido.php';
+}
+
+// O pedido é de quem o abriu
+if (str_starts_with($caminho, '/checkout')) {
     require __DIR__ . '/../incluir/protegido.php';
 }
 

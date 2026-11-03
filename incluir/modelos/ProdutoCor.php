@@ -4,25 +4,28 @@ class ProdutoCor{
     
     //tamanhos de um produto em uma cor, dados em variante produto e pergunta sobre produto_cor (quais tamanhos esse produto cor tem ?)
     //Se cor = null traz tamanhos em todas as cores disponíveis no produto
-    public static function tamanhosDisponiveis($produto_id, $cor_id = null){
+    //$usuario_id: as reservas dele não contam (sqlReservado); sem login, 0
+    public static function tamanhosDisponiveis($produto_id, $cor_id = null, $usuario_id = 0){
         $sql =
-            'SELECT 
+            'SELECT
                 v.id,
                 v.cor_id,
                 v.tamanho,
-                v.qtd_estoque 
+                v.qtd_estoque,
+                ' . VarianteProduto::sqlReservado() . ' AS reservado
             FROM variante_produto v
             WHERE v.produto_id = ?
             AND v.situacao = \'ativo\'';
-        
-        $valores = [$produto_id];
+
+        //O ? do sqlReservado vem antes do WHERE, então o usuário vai primeiro
+        $valores = [$usuario_id, $produto_id];
 
         if ($cor_id !== null) {
-            $sql .= 'AND v.cor_id = ?';
+            $sql .= ' AND v.cor_id = ?';
             $valores[] = $cor_id;
         }
 
-        $sql .= 'ORDER BY v.tamanho';
+        $sql .= ' ORDER BY v.tamanho';
 
         $consulta = conexao()->prepare($sql);
         $consulta->execute($valores);

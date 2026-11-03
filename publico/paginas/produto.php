@@ -44,7 +44,8 @@ if (count($coresDisponiveis) > 0){
         $cor = $coresDisponiveis[0];
     }
 
-    $variantes = ProdutoCor::tamanhosDisponiveis($id,$cor['id']);
+    //As reservas do próprio cliente não contam contra ele; sem login, 0
+    $variantes = ProdutoCor::tamanhosDisponiveis($id, $cor['id'], $_SESSION['usuario_id'] ?? 0);
 
     $galeria = ProdutoCor::galeria($id, $cor['id']);
 }

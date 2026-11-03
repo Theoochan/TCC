@@ -19,12 +19,11 @@ require __DIR__ . '/modelos/Cor.php';
 // require __DIR__ . '/modelos/EntradaEstoque.php';
 
 //Venda
-// require __DIR__ . '/modelos/Venda.php';
-// require __DIR__ . '/modelos/VendaItem.php';
-// require __DIR__ . '/modelos/CarrinhoItem.php';
-// require __DIR__ . '/modelos/Pagamento.php';
+require __DIR__ . '/modelos/Venda.php';
+require __DIR__ . '/modelos/VendaItem.php';
+require __DIR__ . '/modelos/Pagamento.php';
 
 //Conta e apoio
 require __DIR__ . '/modelos/Usuario.php';
 require __DIR__ . '/modelos/CarrinhoItem.php';
-// require __DIR__ . '/modelos/FaixaFrete.php';
+require __DIR__ . '/modelos/FaixaFrete.php';

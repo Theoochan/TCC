@@ -14,7 +14,7 @@ class CarrinhoItem{
             return ['Escolha uma quantidade.'];
         }
 
-        $variante = VarianteProduto::buscar($variante_id);
+        $variante = VarianteProduto::buscar($variante_id, $usuario_id);
         if ($variante === null || $variante['situacao'] !== 'ativo') {
             return ['Este tamanho não está disponível.'];
         }
@@ -72,6 +72,7 @@ class CarrinhoItem{
                 v.tamanho,
                 v.qtd_estoque,
                 v.situacao,
+                ' . VarianteProduto::sqlReservado() . ' AS reservado,
                 p.id        AS produto_id,
                 p.nome,
                 p.valor,
@@ -90,8 +91,9 @@ class CarrinhoItem{
             WHERE ci.usuario_id = ?
             ORDER BY ci.created_at';
 
+        //O primeiro ? é o do sqlReservado (as reservas dele não contam); o segundo, o WHERE
         $consulta = conexao()->prepare($sql);
-        $consulta->execute([$usuario_id]);
+        $consulta->execute([$usuario_id, $usuario_id]);
 
         return $consulta->fetchAll();
     }
@@ -152,7 +154,7 @@ class CarrinhoItem{
             return ['A quantidade mínima é 1. Para tirar o item, use Remover.'];
         }
 
-        $variante = VarianteProduto::buscar($variante_id);
+        $variante = VarianteProduto::buscar($variante_id, $usuario_id);
         if ($variante === null || $variante['situacao'] !== 'ativo') {
             return ['Este tamanho não está mais disponível.'];
         }
@@ -192,5 +194,107 @@ class CarrinhoItem{
         $consulta->execute([$usuario_id, $variante_id]);
 
         return [];
+    }
+
+
+    //Lê a sacola TRAVANDO as variantes até o fim da transação (regra 10): outro
+    //cliente que tente fechar pedido com a mesma peça espera aqui.
+    //Chamado só dentro de Venda::abrirCheckout().
+    public static function travar($usuario_id){
+        $sql =
+            'SELECT
+                ci.variante_produto_id,
+                ci.qtde,
+                v.tamanho,
+                v.qtd_estoque,
+                v.situacao,
+                p.nome,
+                p.valor
+            FROM carrinho_item ci
+            JOIN variante_produto v ON v.id = ci.variante_produto_id
+            JOIN produto p ON p.id = v.produto_id
+            WHERE ci.usuario_id = ?
+            FOR UPDATE';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$usuario_id]);
+
+        return $consulta->fetchAll();
+    }
+
+
+    //Acrescenta a cada item da sacola as unidades reservadas por outros clientes.
+    //Fica numa consulta SEPARADA e DEPOIS de travar(): as leituras comuns de uma
+    //transação usam uma "foto" do banco tirada na primeira delas, e a foto precisa
+    //ser de depois da trava, para ver a reserva de quem fechou pedido antes.
+    //Chamado só dentro de Venda::abrirCheckout().
+    public static function anexarReservas($usuario_id, $itens){
+        $sql =
+            'SELECT
+                v.id,
+                ' . VarianteProduto::sqlReservado() . ' AS reservado
+            FROM carrinho_item ci
+            JOIN variante_produto v ON v.id = ci.variante_produto_id
+            WHERE ci.usuario_id = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$usuario_id, $usuario_id]);
+
+        $reservado = [];
+        foreach ($consulta->fetchAll() as $linha) {
+            $reservado[$linha['id']] = $linha['reservado'];
+        }
+
+        foreach ($itens as $i => $item) {
+            $itens[$i]['reservado'] = $reservado[$item['variante_produto_id']];
+        }
+
+        return $itens;
+    }
+
+
+    //O que impede fechar o pedido. Um item com problema bloqueia o pedido inteiro.
+    //Devolve a lista de erros; vazia = pode fechar.
+    public static function validarFechamento($itens){
+        if (count($itens) === 0) {
+            return ['Sua sacola está vazia.'];
+        }
+
+        $erros = [];
+
+        foreach ($itens as $item) {
+            $nome = $item['nome'] . ' (' . $item['tamanho'] . ')';
+            $disponivel = VarianteProduto::quantidadeDisponivel($item);
+
+            if ($item['situacao'] !== 'ativo') {
+                $erros[] = $nome . ' saiu de linha.';
+            } elseif ((int) $item['qtde'] > $disponivel) {
+                $erros[] = $nome . ': só há ' . $disponivel . ' disponível(is).';
+            }
+        }
+
+        return $erros;
+    }
+
+
+    //Tira da sacola o que foi comprado: para cada item do pedido, a sacola perde a
+    //quantidade comprada; chegando a zero, a linha sai. O que foi acrescentado
+    //depois de fechar o pedido fica.
+    //Primeiro o DELETE, depois o UPDATE: a tabela exige qtde > 0, então subtrair
+    //antes deixaria uma linha com zero, que o banco recusa.
+    //Chamado só dentro de Venda::confirmar().
+    public static function descontarComprados($usuario_id, $itens){
+        $apagar = conexao()->prepare(
+            'DELETE FROM carrinho_item
+            WHERE usuario_id = ? AND variante_produto_id = ? AND qtde <= ?');
+
+        $subtrair = conexao()->prepare(
+            'UPDATE carrinho_item SET qtde = qtde - ?
+            WHERE usuario_id = ? AND variante_produto_id = ?');
+
+        foreach ($itens as $item) {
+            $apagar->execute([$usuario_id, $item['variante_produto_id'], $item['qtde_vendida']]);
+            $subtrair->execute([$item['qtde_vendida'], $usuario_id, $item['variante_produto_id']]);
+        }
     }
 }

@@ -3,7 +3,7 @@
 Plano de execução da **fase 1** definida em [D-10](DECISOES.md): todos os requisitos
 essenciais e importantes, com pagamento simulado, rodando em ambiente local.
 
-Fora daqui: a fase 2 (provedor de pagamento real, webhook, hospedagem) e a fase 3
+Fora daqui: a fase 2 (hospedagem; o provedor de pagamento real e o webhook saíram com o D-46) e a fase 3
 (RF006, RF014, RF015, preço promocional, rastreio automático).
 
 Cada entrega termina em algo **demonstrável** — não em "código escrito". Se não dá para
@@ -79,7 +79,8 @@ funcionando.
 
 A disponibilidade hoje é `qtd_estoque > 0`, concentrada em `VarianteProduto::disponivel()`.
 O desconto das reservas vigentes (regra 5 da seção 2.4.1) entra na **E5**, alterando só esse
-método.
+método. *Corrigido na E5 (D-47): mudaram também as consultas que alimentam o método, que
+passaram a trazer as unidades reservadas por `VarianteProduto::sqlReservado()`.*
 
 A troca de cor e a troca de foto da galeria recarregam a página. Substituí-las por
 Alpine.js, sem recarga — e com o carrossel do desenho na galeria —, é melhoria posterior: a
@@ -147,7 +148,7 @@ comportamento correto, e é o contraste com o que acontece no pedido.
 
 ---
 
-## E5 — Checkout e pagamento simulado · G ⬜ 🔴
+## E5 — Checkout e pagamento simulado · G ✅
 
 **A entrega mais difícil, e a que concentra o risco do projeto.**
 
@@ -156,30 +157,30 @@ comportamento correto, e é o contraste com o que acontece no pedido.
 | **Requisitos** | RF004 realizar compra · RF008 confirmar pagamento |
 | **Models** | Venda, VendaItem, Pagamento |
 
-- [ ] Iniciar checkout: cancelar o pendente anterior (D-31), copiar os itens do carrinho,
+- [x] Iniciar checkout: cancelar o pendente anterior (D-31), copiar os itens do carrinho,
   **congelar** o subtotal, copiar o endereço, calcular o frete pela faixa de CEP, gravar
   `reserva_expira_em` com 15 minutos
-- [ ] **Verificação de disponibilidade sob bloqueio da variante** (regra 10) — sem isso, dois
+- [x] **Verificação de disponibilidade sob bloqueio da variante** (regra 10) — sem isso, dois
   clientes simultâneos reservam a mesma peça
-- [ ] Seleção de método e de parcelas, com o teto calculado pelo valor do pedido (D-03)
-- [ ] `GatewayFake` **assíncrono**: cria o pagamento em `aguardando` e devolve um identificador
-  externo (D-06)
-- [ ] Ação de confirmação **idempotente**, chamada tanto pelo botão de simulação quanto,
-  na fase 2, pelo webhook — mesmo método (D-06)
-- [ ] Na confirmação: baixa de estoque e mudança de situação **na mesma transação** (regra 8),
+- [x] Seleção de método e de parcelas, com o teto calculado pelo valor do pedido (D-03)
+- [x] Pagamento **simulado** na tela do pedido, por dois botões — aprovar e recusar —, sem
+  gateway; cada tentativa é uma linha em `pagamento` (D-46)
+- [x] Confirmação **idempotente** pela situação do pedido: só age se a venda ainda estiver
+  em `aguardando_pagamento` (D-46)
+- [x] Na confirmação: baixa de estoque e mudança de situação **na mesma transação** (regra 8),
   e os itens comprados saem do carrinho
-- [ ] Rotina de expiração: script que leva a `expirado` as vendas com reserva vencida e libera
-  as reservas
-- [ ] Cronômetro visível no checkout
+- [x] Expiração: a reserva vencida deixa de contar na hora, e o pedido é levado a `expirado`
+  ao abrir o próximo pedido — sem script (D-47)
+- [x] Horário até quando a reserva vale, na tela do pedido; o relógio que corre fica para a
+  E9 (D-47)
 
 **Demonstra:** comprar de ponta a ponta; deixar expirar e ver o estoque voltar; recusar o
 pagamento e tentar de novo, com as duas tentativas registradas.
 
 **Verificar:**
-- [ ] disparar a confirmação duas vezes com o mesmo identificador externo → o estoque baixa uma
-  vez só
-- [ ] abrir dois checkouts do mesmo cliente → o primeiro fica `cancelado`
-- [ ] com uma peça em estoque, dois clientes tentando ao mesmo tempo → um recebe erro claro
+- [x] confirmar o mesmo pedido duas vezes → o estoque baixa uma vez só
+- [x] abrir dois checkouts do mesmo cliente → o primeiro fica `cancelado`
+- [x] com uma peça em estoque, dois clientes tentando ao mesmo tempo → um recebe erro claro
 
 ---
 
@@ -261,6 +262,7 @@ a loja inteira funciona sem JavaScript — propriedade a preservar. O Alpine ent
 cima** do que já existe, sem substituir nenhuma página:
 
 - [ ] Troca de cor na página de produto, sem recarga (hoje recarrega — E2)
+- [ ] Cronômetro que corre na tela do pedido (hoje mostra o horário fixo — D-47)
 - [ ] Galeria como carrossel, com as setas e o zoom do desenho (hoje é foto principal mais
   miniaturas, por recarga — D-42)
 - [ ] **Entrar em janela sobre a página atual**, em vez de navegar para `/entrar`. A página
@@ -294,7 +296,7 @@ Corre em paralelo, não depende de código.
 ```
 E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9
                  │
-                 └──> E3 ✅ ──> E4 ✅ ──> E5 ──> E6
+                 └──> E3 ✅ ──> E4 ✅ ──> E5 ✅ ──> E6
                                  │         │
                                  └─────────┴───> E7 ──> E8
 

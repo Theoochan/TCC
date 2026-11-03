@@ -95,13 +95,14 @@ EXPORTAR` e `FIM DA SEÇÃO DE TRABALHO`.
 
 Ainda não começados. Material que já existe pronto para virar slide:
 
-- `DECISOES.md` — 45 decisões com alternativas descartadas; a seção "Alternativas
+- `DECISOES.md` — 47 decisões com alternativas descartadas; a seção "Alternativas
   descartadas" de cada uma responde a "por que não fizeram de outro jeito?"
 - `D-38` — o padrão de projeto adotado (Table Data Gateway, Fowler), com a comparação
   contra modelo único e contra agregados de DDD
 - `D-36` — a modelagem de `produto_cor`, que é o ponto mais interessante do modelo
-- `D-01` e `D-06` — reserva de estoque e confirmação assíncrona, o núcleo técnico do
-  trabalho
+- `D-01` e `D-46` — reserva de estoque e confirmação idempotente do pagamento simulado, o
+  núcleo técnico do trabalho. O `D-06` (gateway) foi revogado pelo `D-46`: vale um slide
+  sobre a mudança de escopo e o motivo
 
 ---
 
@@ -109,7 +110,7 @@ Ainda não começados. Material que já existe pronto para virar slide:
 
 ### DG-01 🟡 Substituir as três imagens de diagrama
 As especificações estão escritas no `TCC.md` (2.1, 2.3.1 e 2.4.1) e conferem com as
-45 decisões. Falta reproduzi-las nas ferramentas e trocar os PNG em `docs/diagramas/`:
+47 decisões. Falta reproduzi-las nas ferramentas e trocar os PNG em `docs/diagramas/`:
 
 - **2.1 Diagrama geral** — árvore de módulos (8 cadastros, 4 movimentações, 5 relatórios)
 - **2.3 Diagrama de classes** — 13 classes, operações próprias e multiplicidades (Astah)
@@ -129,6 +130,12 @@ identidade. E acrescentar ao texto da seção a frase que liga diagrama e códig
 **Operações novas na tabela da 2.3, a levar para o diagrama (E4, 2026-10-26):**
 `CarrinhoItem` ganhou `total()`, `aviso()` e `avisoEstoque()` (D-45). A tabela de operações
 do `TCC.md` já está atualizada; falta o diagrama no Astah acompanhar.
+
+**E5 (2026-10-26), mesma situação:** `Venda` perdeu `reservarEstoque()` e `liberarReserva()`
+— a reserva é o próprio item do pedido dentro do prazo — e ganhou `confirmar()` e `expirar()`;
+`Pagamento` perdeu `iniciarCobranca()`, `confirmar()` e `expirar()`, que eram do gateway
+(D-46), e ganhou `registrar()`. `confirmar()` passou de `Pagamento` para `Venda` porque
+altera quatro tabelas (D-38, D-47).
 
 ### DG-02 ⚪ Diagrama de casos de uso ausente
 A seção 2.2 tem apenas o parágrafo teórico, e a 1.4.1 afirma que cada requisito "inclui

@@ -184,14 +184,14 @@ pagamento e tentar de novo, com as duas tentativas registradas.
 
 ---
 
-## E6 — Meus pedidos · P ⬜
+## E6 — Meus pedidos · P ✅
 
 | | |
 |---|---|
 | **Requisitos** | RF011 consultar pedidos |
 
-- [ ] Lista dos pedidos do cliente, mais recente primeiro, com a situação
-- [ ] Código de rastreio exibido junto da situação, quando houver (D-11)
+- [x] Lista dos pedidos do cliente, mais recente primeiro, com a situação — cancelados e expirados ficam de fora, e o pedido aguardando traz o link para pagar
+- [x] Código de rastreio exibido junto da situação, quando houver (D-11)
 
 **Demonstra:** o cliente entra e vê o pedido que acabou de pagar.
 
@@ -296,7 +296,7 @@ Corre em paralelo, não depende de código.
 ```
 E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9
                  │
-                 └──> E3 ✅ ──> E4 ✅ ──> E5 ✅ ──> E6
+                 └──> E3 ✅ ──> E4 ✅ ──> E5 ✅ ──> E6 ✅
                                  │         │
                                  └─────────┴───> E7 ──> E8
 

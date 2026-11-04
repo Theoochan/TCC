@@ -138,6 +138,48 @@ class Venda{
     }
 
 
+    //Os pedidos do cliente, do mais recente ao mais antigo, com total e peças.
+    //Cancelados e expirados ficam de fora: foram tentativas, não compras.
+    //Uma consulta só: total e peças vêm somados por pedido (D-37).
+    public static function listarDoCliente($usuario_id){
+        $sql =
+            'SELECT
+                v.id,
+                v.created_at,
+                v.situacao,
+                v.reserva_expira_em,
+                v.codigo_rastreio,
+                v.valor_frete + COALESCE(SUM(vi.subtotal), 0) AS total,
+                COALESCE(SUM(vi.qtde_vendida), 0) AS pecas
+            FROM venda v
+            LEFT JOIN venda_item vi ON vi.venda_id = v.id
+            WHERE v.usuario_id = ?
+            AND v.situacao NOT IN (\'cancelado\', \'expirado\')
+            GROUP BY v.id
+            ORDER BY v.created_at DESC';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$usuario_id]);
+
+        return $consulta->fetchAll();
+    }
+
+
+    //O nome da situação para o cliente ler: aguardando_pagamento → Aguardando pagamento.
+    public static function rotuloSituacao($situacao){
+        $rotulos = [
+            'aguardando_pagamento' => 'Aguardando pagamento',
+            'pago'                 => 'Pago',
+            'separado'             => 'Separado',
+            'enviado'              => 'Enviado',
+            'entregue'             => 'Entregue',
+            'devolvido'            => 'Devolvido',
+        ];
+
+        return $rotulos[$situacao] ?? $situacao;
+    }
+
+
     //Subtotais congelados mais o frete. Calculado, nunca gravado.
     public static function calcularTotal($venda, $itens){
         $total = $venda['valor_frete'];

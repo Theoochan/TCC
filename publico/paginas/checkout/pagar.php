@@ -23,8 +23,9 @@ if (($_POST['resultado'] ?? '') === 'aprovado') {
     $erros = Venda::confirmar($usuario_id, $metodo, $parcelas);
 
     if (count($erros) === 0) {
+        //Vai para Meus pedidos, onde o pedido pago aparece no topo da lista
         avisar('Pedido nº ' . $venda['id'] . ' confirmado.');
-        redirecionar('/');
+        redirecionar('/pedidos');
     }
 } else {
     $erros = Pagamento::recusar($usuario_id, $metodo, $parcelas);

@@ -63,7 +63,7 @@ $rotas = [
     '/checkout'         => 'paginas/checkout.php',
     '/checkout/abrir'   => 'paginas/checkout/abrir.php',
     '/checkout/pagar'   => 'paginas/checkout/pagar.php',
-    // '/pedidos'   => 'paginas/pedidos.php',
+    '/pedidos'   => 'paginas/pedidos.php',
 
     // Painel
     '/admin'           => 'paginas/admin/inicio.php',
@@ -97,6 +97,11 @@ if (str_starts_with($caminho, '/sacola')) {
 
 // O pedido é de quem o abriu
 if (str_starts_with($caminho, '/checkout')) {
+    require __DIR__ . '/../incluir/protegido.php';
+}
+
+// Os pedidos são da conta
+if (str_starts_with($caminho, '/pedidos')) {
     require __DIR__ . '/../incluir/protegido.php';
 }
 

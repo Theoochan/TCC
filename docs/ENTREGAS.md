@@ -197,31 +197,31 @@ pagamento e tentar de novo, com as duas tentativas registradas.
 
 ---
 
-## E7 — Painel: cadastros e estoque · G ⬜
+## E7 — Painel: cadastros e estoque · G ✅
 
 | | |
 |---|---|
-| **Requisitos** | RF012 gerenciar cadastros · RF009 faixas de frete · RF016 entrada de estoque |
-| **Models** | FaixaFrete, EntradaEstoque |
+| **Requisitos** | RF012 gerenciar cadastros · RF016 entrada de estoque |
+| **Models** | Produto, VarianteProduto, ProdutoCor, ImagemProduto, EntradaEstoque, Categoria, Cor |
 
-- [ ] CRUD de categoria, produto, variante, imagens, faixas de frete e usuários, com as
-  operações da seção 1.4.3
-- [ ] Upload de imagem por produto e cor, com ordenação — a galeria pertence a `produto_cor`,
-  não à variante (D-33, D-36)
-- [ ] Produto sem nenhuma combinação produto-cor responde **404** na página de produto. Hoje
-  a página supõe pelo menos uma cor e quebra no bloco de cor; o caso só passa a ser possível
-  quando o painel permitir cadastrar produto antes de suas cores
-- [ ] Validação de **sobreposição** entre faixas de CEP (regra 3)
-- [ ] Tela de entrada de estoque aceitando **várias variantes do mesmo produto numa submissão**
-  (RF016) — P, M, G, GG de uma vez
-- [ ] Redefinição de senha não existe: o MVP aceita a perda de conta (D-15)
+Escopo revisto pelo D-48: cadastro de faixas de frete (RF009) e a regra 3, cadastro de
+usuários, pesquisa e reordenação de fotos ficaram fora do MVP.
+
+- [x] Cadastros de categoria, cor, produto e variante, com incluir, alterar e excluir; a lista
+  inteira na tela faz o papel da pesquisa (D-48)
+- [x] Envio e exclusão de foto por produto e cor, com as barreiras do D-40 — extensão, tipo
+  real do conteúdo, tamanho e re-codificação em até 1200 px; a ordem é a do envio (D-48)
+- [x] Produto sem nenhuma variante ativa fica fora da loja: some da vitrine e a página
+  responde **404**; inativar o produto é inativar as variantes dele (D-48)
+- [x] Tela de entrada de estoque aceitando **várias variantes do mesmo produto numa submissão**
+  (RF016) — P, M, G, GG de uma vez, numa transação
+- [x] Redefinição de senha não existe: o MVP aceita a perda de conta (D-15)
 
 **Demonstra:** cadastrar um produto do zero — categoria, produto, três variantes, imagens,
 estoque — e ele aparece na vitrine.
 
-**Verificar:** tentar excluir um produto que já foi vendido → o banco recusa (`RESTRICT`),
-e a mensagem explica que se deve inativar.
-
+**Verificar:** tentar excluir um produto que já foi vendido → o sistema recusa, e a mensagem
+explica que se deve inativar; a restrição `RESTRICT` do banco é a segunda barreira (D-48).
 ---
 
 ## E8 — Painel: pedidos e relatórios · M ⬜
@@ -298,7 +298,7 @@ E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9
                  │
                  └──> E3 ✅ ──> E4 ✅ ──> E5 ✅ ──> E6 ✅
                                  │         │
-                                 └─────────┴───> E7 ──> E8
+                                 └─────────┴───> E7 ✅ ──> E8
 
 E10 corre em paralelo, a qualquer momento
 ```

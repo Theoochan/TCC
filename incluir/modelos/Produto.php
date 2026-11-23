@@ -3,8 +3,9 @@
 class Produto{
     public static function listar($filtros = []){
         $sql ='SELECT id, nome, valor FROM produto';
-        
-        $condicoes = [];
+
+        //Só aparece na loja o produto com pelo menos uma variante ativa (D-48)
+        $condicoes = ['id IN (SELECT produto_id FROM variante_produto WHERE situacao = \'ativo\')'];
         $valores = [];
 
         if (isset($filtros['categoria'])){
@@ -12,8 +13,9 @@ class Produto{
             $valores[] = $filtros['categoria'];
         }
 
+        //A cor também precisa ter variante ativa, não basta a combinação existir
         if (isset($filtros['cor'])){
-            $condicoes[] = 'id IN (SELECT produto_id FROM produto_cor where cor_id = ?)';
+            $condicoes[] = 'id IN (SELECT produto_id FROM variante_produto WHERE cor_id = ? AND situacao = \'ativo\')';
             $valores[] = $filtros['cor'];
         }
 
@@ -25,10 +27,8 @@ class Produto{
             $valores[] = $termo;
         }
 
-        // se há condições -> há filtro
-        if(count($condicoes) > 0){
-            $sql .= ' WHERE ' . implode(' AND ', $condicoes);
-        }
+        //Sempre há ao menos a condição da variante ativa
+        $sql .= ' WHERE ' . implode(' AND ', $condicoes);
 
         $sql .= ' ORDER BY nome';
 
@@ -66,9 +66,10 @@ class Produto{
         
     }
 
-    //Cores disponíveis em um produto
+    //Cores disponíveis em um produto: só as que têm pelo menos uma variante ativa
+    //(D-48). Lista vazia = o produto não está à venda, e a página responde 404.
     public static function coresDisponiveis($id){
-        $sql = 
+        $sql =
             'SELECT
                 c.id,
                 c.nome,
@@ -77,12 +78,174 @@ class Produto{
             FROM produto_cor pc
             JOIN cor c on c.id = pc.cor_id
             WHERE pc.produto_id = ?
+            AND EXISTS (
+                SELECT 1 FROM variante_produto v
+                WHERE v.produto_id = pc.produto_id
+                AND v.cor_id = pc.cor_id
+                AND v.situacao = \'ativo\'
+            )
             ORDER BY c.nome';
 
         $consulta = conexao()->prepare($sql);
         $consulta->execute([$id]);
 
         return $consulta->fetchAll();
-        
+
+    }
+
+
+    //Os valores aceitos pela coluna modelagem.
+    public static function modelagens(){
+        return ['regular', 'oversized', 'cropped'];
+    }
+
+
+    //Todos os produtos, para o painel — inclusive os que não estão à venda —, com
+    //a categoria e quantas variantes ativas cada um tem.
+    public static function listarAdmin(){
+        $sql =
+            'SELECT
+                p.id,
+                p.nome,
+                p.valor,
+                c.nome AS categoria_nome,
+                (SELECT COUNT(*) FROM variante_produto v
+                 WHERE v.produto_id = p.id AND v.situacao = \'ativo\') AS variantes_ativas
+            FROM produto p
+            JOIN categoria c ON c.id = p.categoria_id
+            ORDER BY p.nome';
+
+        return conexao()->query($sql)->fetchAll();
+    }
+
+
+    //Confere e limpa o formulário do produto, sem gravar. Devolve 'erros' e 'dados',
+    //no formato do Usuario::validarCadastro().
+    public static function validar($dados){
+        $erros = [];
+
+        $limpos = [
+            'nome'            => trim($dados['nome'] ?? ''),
+            'categoria_id'    => $dados['categoria_id'] ?? '',
+            'descricao'       => trim($dados['descricao'] ?? ''),
+            'modelagem'       => $dados['modelagem'] ?? '',
+            'valor'           => str_replace(',', '.', trim($dados['valor'] ?? '')),
+            'composicao'      => trim($dados['composicao'] ?? ''),
+            'cuidados'        => trim($dados['cuidados'] ?? ''),
+            'envio_devolucao' => trim($dados['envio_devolucao'] ?? ''),
+        ];
+
+        if ($limpos['nome'] === '') {
+            $erros[] = 'Informe o nome.';
+        }
+
+        if ($limpos['descricao'] === '') {
+            $erros[] = 'Informe a descrição.';
+        }
+
+        if (Categoria::buscar($limpos['categoria_id']) === null) {
+            $erros[] = 'Escolha a categoria.';
+        }
+
+        if (! is_numeric($limpos['valor']) || $limpos['valor'] < 0) {
+            $erros[] = 'Informe um preço válido.';
+        }
+
+        if ($limpos['modelagem'] !== '' && ! in_array($limpos['modelagem'], Produto::modelagens(), true)) {
+            $erros[] = 'Escolha uma modelagem da lista.';
+        }
+
+        //Campo opcional vazio é gravado como NULL
+        foreach (['modelagem', 'composicao', 'cuidados', 'envio_devolucao'] as $campo) {
+            if ($limpos[$campo] === '') {
+                $limpos[$campo] = null;
+            }
+        }
+
+        return ['erros' => $erros, 'dados' => $limpos];
+    }
+
+
+    //Cria o produto. Exceção ao D-43, registrada no D-48: devolve 'erros' e também
+    //o 'id' do produto novo, para a página seguir direto para a edição.
+    public static function incluir($dados){
+        $validacao = Produto::validar($dados);
+        if (count($validacao['erros']) > 0) {
+            return ['erros' => $validacao['erros'], 'id' => null];
+        }
+
+        $limpos = $validacao['dados'];
+
+        $sql =
+            'INSERT INTO produto
+                (nome, categoria_id, descricao, modelagem, valor,
+                 composicao, cuidados, envio_devolucao)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([
+            $limpos['nome'], $limpos['categoria_id'], $limpos['descricao'],
+            $limpos['modelagem'], $limpos['valor'], $limpos['composicao'],
+            $limpos['cuidados'], $limpos['envio_devolucao'],
+        ]);
+
+        return ['erros' => [], 'id' => conexao()->lastInsertId()];
+    }
+
+
+    //Altera o produto. Devolve a lista de erros (D-43).
+    public static function alterar($id, $dados){
+        $validacao = Produto::validar($dados);
+        if (count($validacao['erros']) > 0) {
+            return $validacao['erros'];
+        }
+
+        $limpos = $validacao['dados'];
+
+        $sql =
+            'UPDATE produto SET
+                nome = ?, categoria_id = ?, descricao = ?, modelagem = ?, valor = ?,
+                composicao = ?, cuidados = ?, envio_devolucao = ?
+            WHERE id = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([
+            $limpos['nome'], $limpos['categoria_id'], $limpos['descricao'],
+            $limpos['modelagem'], $limpos['valor'], $limpos['composicao'],
+            $limpos['cuidados'], $limpos['envio_devolucao'], $id,
+        ]);
+
+        return [];
+    }
+
+
+    //Exclui o produto, só se ele não tiver variantes — o cadastrado por engano.
+    //Com variantes (vendido ou não), a saída é inativá-las (D-48). As combinações
+    //produto-cor saem junto, e com elas as fotos, por CASCADE; os arquivos das
+    //fotos são apagados do disco depois do commit. Devolve a lista de erros (D-43).
+    public static function excluir($id){
+        if (count(VarianteProduto::doProduto($id)) > 0) {
+            return ['Este produto tem variantes. Inative-as para tirá-lo da loja.'];
+        }
+
+        $fotos = ProdutoCor::galeria($id);
+
+        conexao()->beginTransaction();
+
+        $sql = 'DELETE FROM produto_cor WHERE produto_id = ?';
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$id]);
+
+        $sql = 'DELETE FROM produto WHERE id = ?';
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$id]);
+
+        conexao()->commit();
+
+        foreach ($fotos as $foto) {
+            ImagemProduto::apagarArquivo($foto['arquivo']);
+        }
+
+        return [];
     }
 }

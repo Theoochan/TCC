@@ -53,7 +53,7 @@ escolha entre o correto e o simples, apresente as duas e deixe ele decidir.
 
 Antes de sugerir qualquer coisa, leia:
 
-- `docs/DECISOES.md` — 47 decisões, com as alternativas descartadas
+- `docs/DECISOES.md` — 48 decisões, com as alternativas descartadas
 - `docs/PENDENCIAS.md` — o que ainda falta decidir
 - `docs/ENTREGAS.md` — as onze entregas até o MVP, e o que verificar em cada
 - `docs/TCC.md` — o documento acadêmico e a especificação do modelo
@@ -104,6 +104,7 @@ atualizado. O que o avaliador pergunta é por que não foi do outro jeito.
       modelos/     um por tabela, com TODO o SQL e as regras de negócio
       topo.php     começo do HTML; a página define $titulo antes
       rodape.php   fim do HTML
+      menu-painel.php  navegação das telas de /admin
       protegido.php / protegido-admin.php   exigem login e papel
     server.php   roteador do servidor embutido (só desenvolvimento)
 

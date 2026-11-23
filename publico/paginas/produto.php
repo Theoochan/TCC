@@ -5,8 +5,14 @@ $cor_pedida = $_GET['cor'] ?? null;
 
 $produto = Produto::buscar($id);
 
-//sem Produto sem página -> 404
-if ($produto === null) {
+//cores disponíveis no produto: só as que têm variante ativa (D-48)
+$coresDisponiveis = [];
+if ($produto !== null) {
+    $coresDisponiveis = Produto::coresDisponiveis($id);
+}
+
+//sem produto, ou sem nenhuma cor à venda -> 404 (D-48)
+if ($produto === null || count($coresDisponiveis) === 0) {
     http_response_code(404);
     require __DIR__ . '/404.php';
     exit;
@@ -19,8 +25,6 @@ if (! estaLogado()) {
     lembrarPagina();
 }
 
-//cores disponíveis no produto selecionado
-$coresDisponiveis = Produto::coresDisponiveis($id);
 
 //produtos de mesma categoria
 $mesmaCategoria = Produto::listar(['categoria' => $produto['categoria_id']]);

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Wonner · banners do carrossel da home</title>
+<!--
+  Banners do carrossel da home (hero), 1440×720 cada.
+  Como usar:
+    1. Gere as fotos com os prompts da seção 4 do PROMPTS.md (quadradas, 1:1).
+    2. Salve na pasta fotos/ ao lado deste arquivo: hero-01.jpg … hero-04.jpg.
+    3. Abra este arquivo no navegador. Enquanto a foto não existir, aparece a área listrada.
+  Este arquivo é só a peça gráfica: não é código do site.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Oswald:wght@600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f1e3d; --creme:#f4ecd8; --areia:#e8dcc0; --tijolo:#a63a2a;
+  }
+  body{margin:0;background:#2b2926;padding:40px;display:flex;flex-direction:column;gap:40px;align-items:center}
+  .slide{width:1440px;height:720px;display:grid;grid-template-columns:720px 720px;overflow:hidden;position:relative}
+  .slide.invertido .texto{order:2}
+  .texto{padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .marca{display:flex;align-items:center;gap:12px;font:900 18px 'Cinzel',serif;letter-spacing:.28em}
+  .marca svg{width:26px;height:24px}
+  .rotulo{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.3em;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:12px}
+  .rotulo::before{content:"";width:36px;height:1px;background:currentColor}
+  h1{font:900 104px/.86 'Cinzel',serif;letter-spacing:-.01em;margin:22px 0 0}
+  h1 em{font:italic 700 1em/1 'Libre Caslon Text',serif;letter-spacing:0}
+  p{font:400 19px/1.45 'Libre Caslon Text',serif;max-width:500px;margin:0 0 28px}
+  .acao{display:flex;align-items:center;gap:28px}
+  .botao{padding:18px 32px;font:700 13px 'Oswald',sans-serif;letter-spacing:.24em;text-transform:uppercase}
+  .preco{font:700 22px 'Cinzel',serif;letter-spacing:.06em}
+  .rodape{display:flex;justify-content:space-between;align-items:center;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.3em}
+  .pontos{display:flex;gap:8px}
+  .pontos i{width:28px;height:3px;background:currentColor;opacity:.25}
+  .pontos i.ativo{opacity:1}
+
+  .foto{position:relative;width:720px;height:720px;display:flex;align-items:center;justify-content:center;
+        background:repeating-linear-gradient(45deg,rgba(15,30,61,.07) 0 14px,transparent 14px 28px),var(--areia)}
+  .foto span{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:rgba(15,30,61,.5);text-align:center;max-width:420px;line-height:1.8}
+  .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .selo{position:absolute;top:24px;right:24px;padding:6px 12px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.24em;z-index:1}
+
+  /* temas */
+  .navy  .texto{background:var(--navy);color:var(--creme)}
+  .navy  .botao{background:var(--creme);color:var(--navy)}
+  .creme .texto{background:var(--creme);color:var(--navy)}
+  .creme .botao{background:var(--navy);color:var(--creme)}
+  .tijolo .texto{background:var(--tijolo);color:var(--creme)}
+  .tijolo .botao{background:var(--creme);color:var(--tijolo)}
+  .areia .texto{background:var(--areia);color:var(--navy)}
+  .areia .botao{background:var(--navy);color:var(--creme)}
+  .creme .foto,.areia .foto{border-left:1px solid var(--navy)}
+  .creme.invertido .foto,.areia.invertido .foto{border-left:0;border-right:1px solid var(--navy)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="w" viewBox="0 0 96 88"><path fill="currentColor" fill-rule="evenodd" d="M7 4 L30 4 L30 13 L24 13 L38 30 L41.5 21.5 L46 23.2 L50.5 21.5 L54 30 L72 13 L66 13 L66 4 L89 4 L89 13 L66 33 L66 74 L48 84 L30 74 L30 33 L7 13 Z M47.5 38.5 L55 43.5 L56 65 L47 75 L40 66.5 L39.7 45.5 Z M42.9 25.6 L44.1 25.6 L44.1 28.6 L42.9 28.6 Z M48 25.6 L49.2 25.6 L49.2 28.6 L48 28.6 Z"/></symbol>
+</svg>
+
+<!-- 01 · Drop 03 · Varsity -->
+<section class="slide navy" id="hero-01">
+  <div class="texto">
+    <div class="marca"><svg><use href="#w"/></svg>WONNER</div>
+    <div>
+      <div class="rotulo">Drop 03 / Fall Rivalry / 2026</div>
+      <h1>WON<br>BY YOUR<br><em>own.</em></h1>
+    </div>
+    <div>
+      <p>A coleção de outono inspirada nas rivalidades universitárias americanas — lã, algodão pesado e detalhes bordados.</p>
+      <div class="acao"><span class="botao">Comprar o drop →</span><span class="preco">R$ 899</span></div>
+    </div>
+    <div class="rodape"><span>01 / 04</span><span class="pontos"><i class="ativo"></i><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="foto">
+    <span>[ foto hero-01 · modelo com varsity "rivalry" · campus no outono · 720×720 ]</span>
+    <img src="fotos/hero-01.jpg" alt="" onerror="this.remove()">
+    <div class="selo" style="background:var(--creme);color:var(--navy)">NOVO · VARSITY</div>
+  </div>
+</section>
+
+<!-- 02 · Hoodie "Own" -->
+<section class="slide creme invertido" id="hero-02">
+  <div class="texto">
+    <div class="marca"><svg><use href="#w"/></svg>WONNER</div>
+    <div>
+      <div class="rotulo">Moletons · 450g</div>
+      <h1>HOODIE<br><em>“Own”.</em></h1>
+    </div>
+    <div>
+      <p>Moletom pesado com capuz forrado, cordão encerado e bordado frontal. Em navy e creme.</p>
+      <div class="acao"><span class="botao">Ver peça →</span><span class="preco">R$ 429</span></div>
+    </div>
+    <div class="rodape"><span>02 / 04</span><span class="pontos"><i></i><i class="ativo"></i><i></i><i></i></span></div>
+  </div>
+  <div class="foto">
+    <span>[ foto hero-02 · hoodie "own" navy e creme · arquibancada · 720×720 ]</span>
+    <img src="fotos/hero-02.jpg" alt="" onerror="this.remove()">
+  </div>
+</section>
+
+<!-- 03 · Acessórios -->
+<section class="slide tijolo" id="hero-03">
+  <div class="texto">
+    <div class="marca"><svg><use href="#w"/></svg>WONNER</div>
+    <div>
+      <div class="rotulo">Acessórios</div>
+      <h1>FECHA O<br><em>uniforme.</em></h1>
+    </div>
+    <div>
+      <p>Boné “W” 6-panel em sarja lavada e meia canelada com o W no punho.</p>
+      <div class="acao"><span class="botao">Ver acessórios →</span><span class="preco">a partir de R$ 69</span></div>
+    </div>
+    <div class="rodape"><span>03 / 04</span><span class="pontos"><i></i><i></i><i class="ativo"></i><i></i></span></div>
+  </div>
+  <div class="foto">
+    <span>[ foto hero-03 · still de boné tijolo + meia navy · vestiário · 720×720 ]</span>
+    <img src="fotos/hero-03.jpg" alt="" onerror="this.remove()">
+  </div>
+</section>
+
+<!-- 04 · Tee "Est. MMXXV" -->
+<section class="slide areia invertido" id="hero-04">
+  <div class="texto">
+    <div class="marca"><svg><use href="#w"/></svg>WONNER</div>
+    <div>
+      <div class="rotulo">Camisetas · algodão 240g</div>
+      <h1>EST.<br><em>MMXXV.</em></h1>
+    </div>
+    <div>
+      <p>Camiseta em algodão penteado com a estampa do ano de fundação. Em creme e navy.</p>
+      <div class="acao"><span class="botao">Ver peça →</span><span class="preco">R$ 189</span></div>
+    </div>
+    <div class="rodape"><span>04 / 04</span><span class="pontos"><i></i><i></i><i></i><i class="ativo"></i></span></div>
+  </div>
+  <div class="foto">
+    <span>[ foto hero-04 · modelo com tee "est. mmxxv" · ginásio · 720×720 ]</span>
+    <img src="fotos/hero-04.jpg" alt="" onerror="this.remove()">
+  </div>
+</section>
+
+</body>
+</html>

@@ -22,7 +22,7 @@ session_start();
 
 
 // ── Proteção contra CSRF ────────────────────────────────────────
-// Todo POST precisa trazer o token que a página desenhou no formulário.
+//  POST precisa trazer o token que a página desenhou no formulário.
 // Feita aqui, antes de qualquer página carregar, pelo mesmo motivo da
 // verificação de acesso: nenhum formulário depende de lembrar de conferir.
 // E antes da página também porque, se viesse depois, a página poderia
@@ -66,8 +66,20 @@ $rotas = [
     '/pedidos'   => 'paginas/pedidos.php',
 
     // Painel
-    '/admin'           => 'paginas/admin/inicio.php',
-    // '/admin/produtos'  => 'paginas/admin/produtos.php',
+    '/admin'                   => 'paginas/admin/inicio.php',
+    '/admin/produtos'          => 'paginas/admin/produtos.php',
+    '/admin/produto'           => 'paginas/admin/produto.php',
+    '/admin/produto/excluir'   => 'paginas/admin/produto/excluir.php',
+    '/admin/variante/incluir'  => 'paginas/admin/variante/incluir.php',
+    '/admin/variante/situacao' => 'paginas/admin/variante/situacao.php',
+    '/admin/variante/excluir'  => 'paginas/admin/variante/excluir.php',
+    '/admin/estoque'           => 'paginas/admin/estoque.php',
+    '/admin/imagem/enviar'     => 'paginas/admin/imagem/enviar.php',
+    '/admin/imagem/excluir'    => 'paginas/admin/imagem/excluir.php',
+    '/admin/categorias'        => 'paginas/admin/categorias.php',
+    '/admin/categoria/excluir' => 'paginas/admin/categoria/excluir.php',
+    '/admin/cores'             => 'paginas/admin/cores.php',
+    '/admin/cor/excluir'       => 'paginas/admin/cor/excluir.php',
 ];
 
 

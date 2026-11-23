@@ -181,3 +181,13 @@ function listaUfs(){
         'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO',
     ];
 }
+
+//Fecha uma ação do painel: sem erro, avisa o sucesso; com erro, avisa os erros.
+//As páginas só de ação (excluir, incluir variante, enviar foto...) terminam assim.
+function avisarResultado($erros, $sucesso){
+    if (count($erros) === 0) {
+        avisar($sucesso);
+    } else {
+        avisar(implode(' ', $erros));
+    }
+}

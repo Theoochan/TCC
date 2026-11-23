@@ -71,21 +71,25 @@ require __DIR__ . '/../../incluir/topo.php';
 
     <p class="rotulo text-xs uppercase tracking-[0.14em]">Forma de pagamento</p>
 
-    <!-- peer: o bloco de parcelas, logo depois do rádio Crédito, só aparece com ele
-         marcado. Tudo CSS. Campo escondido ainda é enviado, por isso o servidor
-         também força 1 parcela fora do crédito (Pagamento::normalizarParcelas). -->
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-4">
-        <label class="flex items-center gap-2 mr-6 cursor-pointer">
-            <input type="radio" name="metodo" value="pix" required class="accent-[#0f1e3d]"> PIX
-        </label>
-        <label class="flex items-center gap-2 mr-6 cursor-pointer">
-            <input type="radio" name="metodo" value="debito" class="accent-[#0f1e3d]"> Débito
-        </label>
+    <!-- Cada forma de pagamento é um botão, como os tamanhos da página de produto: o
+         rádio fica escondido (sr-only) e o rótulo logo depois dele muda quando ele está
+         marcado. peer/<nome> dá um nome a cada rádio, para o CSS saber qual observar:
+         o bloco de parcelas só aparece com o rádio "credito" marcado. Campo escondido
+         ainda é enviado, por isso o servidor também força 1 parcela fora do crédito
+         (Pagamento::normalizarParcelas). -->
+    <div class="flex flex-wrap items-center gap-2">
+        <?php foreach (['pix' => 'PIX', 'debito' => 'Débito', 'credito' => 'Crédito'] as $metodo => $nome): ?>
+            <input type="radio" name="metodo" value="<?= $metodo ?>" id="<?= $metodo ?>" required
+                   class="peer/<?= $metodo ?> sr-only">
+            <label for="<?= $metodo ?>"
+                   class="rotulo uppercase tracking-[0.14em] min-w-[6rem] px-4 py-2 border border-[#0f1e3d] text-center cursor-pointer
+                          peer-checked/<?= $metodo ?>:bg-[#0f1e3d] peer-checked/<?= $metodo ?>:text-[#f4ecd8]
+                          peer-focus-visible/<?= $metodo ?>:ring-2 peer-focus-visible/<?= $metodo ?>:ring-[#a63a2a]">
+                <?= $nome ?>
+            </label>
+        <?php endforeach; ?>
 
-        <input type="radio" name="metodo" value="credito" id="credito" class="peer accent-[#0f1e3d]">
-        <label for="credito" class="cursor-pointer">Crédito</label>
-
-        <div class="hidden peer-checked:block w-full">
+        <div class="hidden peer-checked/credito:block w-full mt-2">
             <label class="flex items-center gap-3">
                 <span class="italic text-sm text-[#0f1e3d]/65">Parcelas</span>
                 <select name="parcelas"

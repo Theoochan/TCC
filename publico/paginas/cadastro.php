@@ -163,7 +163,9 @@ require __DIR__ . '/../../incluir/topo.php';
              de mexer nesta. -->
         <label class="flex gap-3 items-start">
             <input type="checkbox" name="termos" value="1" required
-                   class="mt-1 accent-[#0f1e3d]"
+                   class="mt-1 appearance-none shrink-0 w-4 h-4 border border-[#0f1e3d] bg-transparent cursor-pointer
+                          checked:bg-[#0f1e3d] checked:shadow-[inset_0_0_0_3px_#f4ecd8]
+                          focus-visible:outline-2 focus-visible:outline-[#a63a2a]"
                    <?= isset($_POST['termos']) ? 'checked' : '' ?>>
             <span>
                 Li e aceito os

@@ -238,6 +238,9 @@ prioridade: Essencial.
 O sistema deve permitir ao administrador cadastrar, alterar, excluir e pesquisar faixas
 de CEP com o respectivo valor de frete e prazo de entrega estimado.
 
+No MVP, as faixas de frete são mantidas pela carga de dados, que cobre todo o território
+nacional; a tela de cadastro e a verificação de sobreposição ficam para depois (D-48).
+
 #### 1.4.1.10 [RF010] Apresentar detalhe do produto
 
 prioridade: Essencial.
@@ -265,6 +268,10 @@ prioridade: Essencial.
 O sistema deve permitir ao administrador cadastrar, salvar, alterar, cancelar, excluir e
 pesquisar os cadastros de categoria, cor, produto, variante de produto, imagens de produto,
 faixas de frete e usuários, conforme as funções descritas na seção 1.4.3.
+
+No MVP, o painel cobre categoria, cor, produto, variante de produto e imagens de produto,
+com inclusão, alteração e exclusão; a listagem completa substitui a pesquisa. Faixas de
+frete e usuários são mantidos diretamente no banco, e o cliente se cadastra sozinho (D-48).
 
 #### 1.4.1.13 [RF013] Processar pedido
 

@@ -47,3 +47,10 @@ const TERMOS_VERSAO = '1.0';
 
 // D-45: a partir de quantas unidades disponíveis a sacola avisa "últimas unidades".
 const ESTOQUE_BAIXO = 3;
+
+// D-40: tamanho máximo da foto enviada pelo painel, em megabytes. Não pode passar
+// do upload_max_filesize do php.ini (2M nesta configuração).
+const IMAGEM_MAX_MB = 2;
+
+// D-40: largura máxima, em pixels, da foto re-codificada.
+const IMAGEM_LARGURA_MAX = 1200;

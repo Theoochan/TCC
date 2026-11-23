@@ -2237,6 +2237,67 @@ disponível sem que dois clientes reservem a mesma peça.
 
 ---
 
+## D-48 — Painel enxuto, e só fica na loja o que tem variante ativa
+**Pendência:** — (mudança de escopo e decisão de comportamento) · **Data:** 2026-11-04 ·
+**Revê:** RF009, RF012 · **Complementa:** D-40, D-43 · **Altera:** `ENTREGAS.md` E7
+
+**Contexto:** a E7 é a maior entrega restante. O RF012 pede incluir, alterar, excluir e
+pesquisar para sete cadastros, e o RF009 o cadastro de faixas de frete com a regra de não
+sobreposição. Com a banca em 1º/12 e cerca de duas horas semanais de código (o mesmo
+motivo do D-46), e com a E8 ainda devendo as consultas de relatório de que depende a
+seção 4.4, o painel completo não cabia. Ao planejar a entrega apareceu também uma lacuna
+de comportamento: produto não tem situação — só a variante tem — e a vitrine mostrava
+produto sem nenhuma variante ativa, inclusive o recém-cadastrado, cuja página quebrava.
+
+**Decisão:**
+
+1. **O painel cobre** produto, variante, entrada de estoque (RF016), fotos, categoria e cor.
+2. **Ficam fora do MVP:** a pesquisa (as listas têm poucas linhas e cabem inteiras na
+   tela); reordenar fotos (a ordem é a do envio); o cadastro de faixas de frete e a regra 3
+   (a carga de dados cobre de `01000000` a `99999999`); e o cadastro de usuários (o cliente
+   se cadastra sozinho; papel e situação são mantidos pelo banco).
+3. **Só aparece na loja o produto com pelo menos uma variante ativa**, e a página do
+   produto mostra só as cores com variante ativa; sem nenhuma, responde 404. "Inativar um
+   produto" passa a ser inativar as variantes dele.
+4. **A exclusão é conferida antes pelo modelo**, que devolve a mensagem; a restrição
+   `RESTRICT` do banco continua como segunda barreira.
+5. **Excluir variante** só funciona sem venda e sem entrada de estoque — a cadastrada por
+   engano. **Excluir produto** só funciona sem variantes, e leva junto as combinações
+   produto-cor e as fotos, inclusive os arquivos. Categoria e cor só saem se ninguém as usa.
+6. **`Produto::incluir()` devolve `erros` e `id`** — exceção ao D-43 —, para a tela seguir
+   direto para a edição do produto recém-criado, onde se cadastram as variantes.
+7. **Fotos de até `IMAGEM_MAX_MB` (2 MB)**, o mesmo limite do `upload_max_filesize` do
+   `php.ini` usado em desenvolvimento.
+
+**Alternativas descartadas:**
+
+- *O painel completo do RF012.* Não cabia no prazo junto com a E8, e os quatro cortes têm
+  cobertura: a lista inteira faz o papel da pesquisa, a carga de dados cobre o frete, o
+  autocadastro cobre os usuários, e excluir e reenviar a foto substitui reordenar.
+- *Deixar o banco recusar a exclusão e capturar o erro (`try`/`catch`).* Fiel ao "o banco
+  recusa" do critério original, mas traz um conceito novo para o que o padrão do D-43 já
+  resolve: conferir e devolver a mensagem.
+- *Excluir o produto em cascata, com variantes, entradas de estoque e vendas.* Apagaria o
+  histórico de estoque e quebraria pedidos; inativar tira da loja sem apagar nada.
+- *Voltar à lista depois de criar o produto*, mantendo o D-43 sem exceção. Mais um clique
+  em todo cadastro, para chegar à tela onde o produto de fato fica completo.
+- *Subir o limite do `php.ini` para fotos de celular.* É configuração de máquina, a repetir
+  em cada ambiente; fica para quando a hospedagem for definida.
+
+**Consequências:**
+
+- O **RF009** e o **RF012** foram revistos no `TCC.md` para o que o MVP entrega.
+- O critério da E7 passa a "o sistema recusa, e a mensagem explica que se deve inativar; o
+  banco é a segunda barreira".
+- Arquivo acima do `post_max_size` (8 MB) faz o PHP descartar o formulário inteiro,
+  inclusive o token, e a resposta é 403 sem explicação. Sem JavaScript não há como avisar
+  antes — limitação conhecida.
+- A foto PNG é re-codificada como JPEG (D-40): áreas transparentes ficam pretas. Para foto
+  de produto, aceitável.
+- O `ENTREGAS.md` registra a E7 com o escopo desta decisão.
+
+---
+
 ## Fora de escopo
 
 Recursos avaliados e deliberadamente não incluídos. Estar aqui é uma escolha defendida,

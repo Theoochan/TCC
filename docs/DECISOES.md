@@ -2298,6 +2298,79 @@ produto sem nenhuma variante ativa, inclusive o recém-cadastrado, cuja página 
 
 ---
 
+## D-49 — Expedição, cancelamento e relatórios
+**Pendência:** — (decisão de comportamento) · **Data:** 2026-11-23 ·
+**Complementa:** D-12, D-17, D-18 · **Exceção a:** D-38 · **Altera:** `ENTREGAS.md` E8
+
+**Contexto:** a E8 põe em código a expedição do D-12, as ocorrências do D-18 e os cinco
+relatórios do D-17. Três lacunas apareceram. O D-18 deixa ao administrador a reentrada da
+peça **devolvida**, mas não diz nada do pedido **cancelado antes do envio**, cujas peças
+nunca saíram da loja. A regra 1 do D-17 exclui `aguardando_pagamento`, `expirado` e
+`cancelado`, e é omissa quanto a `devolvido` e ao pagamento `estornado`. E "Meus pedidos"
+escondia todo pedido `cancelado`, porque até aqui só o D-31 cancelava — a tentativa trocada
+por outra —, enquanto o cancelamento do D-18 é de uma compra paga.
+
+**Decisão:**
+
+1. **Fila em `/admin/pedidos`**, por etapa e do mais antigo ao mais recente: *A separar*
+   (`pago`), *A enviar* (`separado`), *Enviados* e *Entregues*. Ficam fora os pedidos nunca
+   pagos e os encerrados (`cancelado`, `devolvido`); os entregues ficam porque é deles que
+   parte a devolução. Itens e endereço num bloco `<details>`, que abre sem JavaScript.
+2. **Uma ação por etapa:** *Separar*; *Enviar*, com o código de rastreio (até 50
+   caracteres) e a data de envio gravada pelo sistema; *Marcar como entregue*. O `UPDATE`
+   confere a situação atual (`AND situacao = ?`): um clique repetido não muda nada.
+3. **Cancelar** (pedido pago ou separado) e **Registrar devolução** (enviado ou entregue)
+   ficam à parte das ações de etapa, em tijolo. Cada um é uma transação que muda o pedido e
+   registra o pagamento como `estornado`, com o pedido travado (`FOR UPDATE`) antes de
+   conferir a situação. O estorno em si é feito fora do sistema (D-18).
+4. **No cancelamento, as peças voltam ao estoque sozinhas**: uma entrada de estoque `ajuste`
+   por item, com a observação "Cancelamento do pedido nº X", na mesma transação. Na
+   devolução, não — a reentrada continua decisão do administrador (D-18, item 4).
+5. **Complemento à regra 1 do D-17:** contam como venda só `pago`, `separado`, `enviado` e
+   `entregue`; `devolvido` também sai. "Pagamentos Recebidos" conta só pagamento
+   `aprovado`; o `estornado` sai. A lista de situações vive num lugar só,
+   `Venda::sqlVendida()`, usada pela fila e pelos relatórios.
+6. **Os cinco relatórios ficam na classe `Relatorio`**, exceção ao "um modelo por tabela"
+   do D-38: cada relatório cruza várias tabelas e não pertence a nenhuma delas, e o arquivo
+   é também o conteúdo da seção 4.4. Em "Vendas por Cliente" o valor do pedido é itens +
+   frete; em "Produtos Vendidos" a receita é só dos itens.
+7. **"Meus pedidos" mostra o cancelado que tem pagamento estornado** — o cancelado pelo
+   administrador. O cancelado pelo D-31 continua oculto, como o expirado.
+8. **Sem filtro de período** nos relatórios: mostram todo o histórico, e "Pagamentos
+   Recebidos" já agrupa por mês.
+
+**Alternativas descartadas:**
+
+- *Reposição manual também no cancelamento*, pela entrada de estoque, como na devolução. A
+  peça cancelada antes do envio nunca saiu da prateleira: exigir o lançamento deixaria o
+  estoque errado — e o produto indisponível na loja — até alguém lembrar.
+- *Contar `devolvido` como venda.* O dinheiro voltou ao cliente, e o relatório de vendas
+  passaria a divergir do de pagamentos.
+- *Espalhar as consultas pelos modelos das tabelas* (Usuario, Produto, VarianteProduto,
+  Pagamento), fiel ao D-38. "Vendas por Cliente" não é do usuário nem da venda; espalhadas,
+  as cinco perderiam o lugar único que a seção 4.4 cita.
+- *Uma situação nova no ENUM para o cancelamento de compra paga* (`desistido`, por exemplo).
+  Mexeria no esquema, no `CHECK` e na tabela do D-18 para distinguir o que o pagamento
+  estornado já distingue.
+- *Escrever a lista de situações por extenso em cada consulta.* Cada SQL ficaria inteira
+  para ler, mas a regra se repetiria em seis lugares.
+- *Pedir confirmação ("tem certeza?") antes de cancelar.* Sem JavaScript, exigiria uma tela
+  intermediária; separar e destacar o botão resolve o clique por engano mais barato.
+- *Filtro de período.* Formulário e datas em todas as consultas, para uma loja com poucos
+  meses de histórico.
+
+**Consequências:**
+
+- `Venda::rotuloSituacao()` ganha "Cancelado".
+- O cancelamento fica no histórico do estoque, pela observação da entrada; a devolução só
+  aparece nele quando o administrador lança a reentrada.
+- Continua sem log de quem cancelou ou devolveu — vale a consequência do D-12.
+- "Pagamentos Recebidos" agrupa o mês pelo texto `2026-11` (`DATE_FORMAT`), que com o ano na
+  frente também ordena certo.
+- A seção 4.4 (`DOC-04`) sai de `incluir/modelos/Relatorio.php`.
+
+---
+
 ## Fora de escopo
 
 Recursos avaliados e deliberadamente não incluídos. Estar aqui é uma escolha defendida,

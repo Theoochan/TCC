@@ -26,7 +26,7 @@ fotografia, os outros são mantidos.
 | E5 Checkout e pagamento simulado | ✅ — o núcleo técnico do TCC |
 | E6 Meus pedidos | ✅ |
 | E7 Painel: cadastros e estoque | ✅ — com o escopo reduzido do D-48 |
-| **E8 Painel: pedidos e relatórios** | ⬜ **próxima** |
+| E8 Painel: pedidos e relatórios | ✅ — feita em 23/11, depois deste retrato (D-49) |
 | E9 Acabamento visual | ⬜ |
 | E10 Documento e diagramas | 🔄 — com o Igor |
 
@@ -36,7 +36,7 @@ fotografia, os outros são mantidos.
   `carrossel-home.html`. Essa pasta não foi discutida nesta conversa: as fotos em
   `publico/uploads/` continuam sendo as `.jpg` provisórias. Ligar as fotos novas à loja é
   trabalho a decidir.
-- **Decisões registradas:** 48 (D-01 a D-48).
+- **Decisões registradas:** 49 (D-01 a D-49).
 - **Árvore Git:** limpa no momento do commit.
 
 ### O que falta, por ordem de importância para a banca
@@ -213,7 +213,7 @@ estáticos, devolvendo arrays. A operação mora na classe sobre a qual a pergun
 
 ---
 
-## 4. As decisões desta fase (D-34 a D-48)
+## 4. As decisões desta fase (D-34 a D-49)
 
 | | Em uma linha |
 |---|---|
@@ -232,6 +232,7 @@ estáticos, devolvendo arrays. A operação mora na classe sobre a qual a pergun
 | D-46 | **Sem gateway**: pagamento simulado por dois botões (revoga o D-06) |
 | D-47 | Comportamento do checkout (as letras a–k da discussão da E5) |
 | D-48 | Painel enxuto (sem frete, usuários, pesquisa, reordenar fotos) e só fica na loja o que tem variante ativa |
+| D-49 | Fila de expedição; cancelamento repõe o estoque sozinho, devolução não; `devolvido` e `estornado` fora dos relatórios; classe `Relatorio` |
 
 **Revisões sem revogação:** o D-09 (duas tabelas de itens) foi reexaminado em 19/10 diante
 da proposta de unificar carrinho e venda com estado reversível, e **mantido**; ganhou a
@@ -269,6 +270,9 @@ alternativa descartada, a correção do argumento do `CHECK` e uma nota de revis
 ---
 
 ## 5. A próxima entrega: E8
+
+> **Feita em 23/11**, depois deste retrato: o comportamento combinado está no D-49 e o
+> estado no `ENTREGAS.md`. O texto abaixo ficou como estava antes da discussão.
 
 Lida do `ENTREGAS.md` em 23/11. Ainda **não discutida** — o próximo passo é a discussão de
 comportamento, no ritmo da seção 2.

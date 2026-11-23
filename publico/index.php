@@ -67,6 +67,11 @@ $rotas = [
 
     // Painel
     '/admin'                   => 'paginas/admin/inicio.php',
+    '/admin/pedidos'           => 'paginas/admin/pedidos.php',
+    '/admin/pedido/avancar'    => 'paginas/admin/pedido/avancar.php',
+    '/admin/pedido/enviar'     => 'paginas/admin/pedido/enviar.php',
+    '/admin/pedido/cancelar'   => 'paginas/admin/pedido/cancelar.php',
+    '/admin/pedido/devolver'   => 'paginas/admin/pedido/devolver.php',
     '/admin/produtos'          => 'paginas/admin/produtos.php',
     '/admin/produto'           => 'paginas/admin/produto.php',
     '/admin/produto/excluir'   => 'paginas/admin/produto/excluir.php',

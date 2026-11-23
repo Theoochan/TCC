@@ -22,6 +22,7 @@ require __DIR__ . '/modelos/EntradaEstoque.php';
 require __DIR__ . '/modelos/Venda.php';
 require __DIR__ . '/modelos/VendaItem.php';
 require __DIR__ . '/modelos/Pagamento.php';
+require __DIR__ . '/modelos/Relatorio.php';
 
 //Conta e apoio
 require __DIR__ . '/modelos/Usuario.php';

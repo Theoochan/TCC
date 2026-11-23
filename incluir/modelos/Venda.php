@@ -139,7 +139,9 @@ class Venda{
 
 
     //Os pedidos do cliente, do mais recente ao mais antigo, com total e peças.
-    //Cancelados e expirados ficam de fora: foram tentativas, não compras.
+    //Expirados e cancelados pelo D-31 ficam de fora: foram tentativas, não compras.
+    //O cancelado pelo administrador (D-18) aparece: foi compra, e tem o pagamento
+    //estornado — é o que o EXISTS confere (D-49).
     //Uma consulta só: total e peças vêm somados por pedido (D-37).
     public static function listarDoCliente($usuario_id){
         $sql =
@@ -154,7 +156,15 @@ class Venda{
             FROM venda v
             LEFT JOIN venda_item vi ON vi.venda_id = v.id
             WHERE v.usuario_id = ?
-            AND v.situacao NOT IN (\'cancelado\', \'expirado\')
+            AND v.situacao <> \'expirado\'
+            AND (
+                v.situacao <> \'cancelado\'
+                OR EXISTS (
+                    SELECT 1 FROM pagamento pg
+                    WHERE pg.venda_id = v.id
+                    AND pg.situacao = \'estornado\'
+                )
+            )
             GROUP BY v.id
             ORDER BY v.created_at DESC';
 
@@ -173,6 +183,7 @@ class Venda{
             'separado'             => 'Separado',
             'enviado'              => 'Enviado',
             'entregue'             => 'Entregue',
+            'cancelado'            => 'Cancelado',
             'devolvido'            => 'Devolvido',
         ];
 
@@ -280,5 +291,222 @@ class Venda{
 
         $consulta = conexao()->prepare($sql);
         $consulta->execute([$venda_id]);
+    }
+
+
+    // ── Painel: fila, expedição, cancelamento e devolução (E8) ──────
+
+    //Regra 1 do D-17, complementada pelo D-49: as situações que contam como venda.
+    //Devolvido fica de fora, porque o dinheiro voltou ao cliente. É um pedaço de
+    //SQL, como o sqlReservado, para a regra existir num lugar só.
+    //Uso: 'WHERE ve.situacao IN ' . Venda::sqlVendida()
+    public static function sqlVendida(){
+        return '(\'pago\', \'separado\', \'enviado\', \'entregue\')';
+    }
+
+
+    //A fila do painel: os pedidos vendidos, separados por etapa, cada um com os
+    //seus itens. Duas consultas, nenhuma dentro do laço (D-37).
+    public static function fila(){
+        $pedidos = Venda::pedidosDaFila();
+        $itens   = Venda::itensDaFila();
+
+        $fila = ['pago' => [], 'separado' => [], 'enviado' => [], 'entregue' => []];
+
+        foreach ($pedidos as $pedido) {
+            $pedido['itens'] = $itens[$pedido['id']] ?? [];
+            $fila[$pedido['situacao']][] = $pedido;
+        }
+
+        return $fila;
+    }
+
+
+    //Os pedidos da fila, do mais antigo ao mais recente, com cliente, endereço
+    //congelado, total e peças. Chamado só dentro de Venda::fila().
+    public static function pedidosDaFila(){
+        $sql =
+            'SELECT
+                ve.id,
+                ve.situacao,
+                ve.created_at,
+                ve.destinatario,
+                ve.cep,
+                ve.endereco,
+                ve.numero,
+                ve.complemento,
+                ve.cidade,
+                ve.uf,
+                ve.codigo_rastreio,
+                ve.data_envio,
+                u.nome AS cliente,
+                ve.valor_frete + SUM(vi.subtotal) AS total,
+                SUM(vi.qtde_vendida) AS pecas
+            FROM venda ve
+            JOIN usuario u ON u.id = ve.usuario_id
+            JOIN venda_item vi ON vi.venda_id = ve.id
+            WHERE ve.situacao IN ' . Venda::sqlVendida() . '
+            GROUP BY ve.id
+            ORDER BY ve.created_at';
+
+        return conexao()->query($sql)->fetchAll();
+    }
+
+
+    //Os itens de todos os pedidos da fila, numa consulta só, separados pelo número
+    //do pedido: $itens[12] é a lista de itens do pedido 12.
+    //Chamado só dentro de Venda::fila().
+    public static function itensDaFila(){
+        $sql =
+            'SELECT
+                vi.venda_id,
+                vi.qtde_vendida,
+                v.tamanho,
+                p.nome,
+                c.nome AS cor_nome
+            FROM venda_item vi
+            JOIN venda ve ON ve.id = vi.venda_id
+            JOIN variante_produto v ON v.id = vi.variante_produto_id
+            JOIN produto p ON p.id = v.produto_id
+            JOIN cor c ON c.id = v.cor_id
+            WHERE ve.situacao IN ' . Venda::sqlVendida() . '
+            ORDER BY p.nome';
+
+        $itens = [];
+        foreach (conexao()->query($sql)->fetchAll() as $linha) {
+            $itens[$linha['venda_id']][] = $linha;
+        }
+
+        return $itens;
+    }
+
+
+    //A situação atual do pedido, ou texto vazio se ele não existe.
+    public static function situacao($venda_id){
+        $sql = 'SELECT situacao FROM venda WHERE id = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$venda_id]);
+
+        $linha = $consulta->fetch();
+        if ($linha === false) {
+            return '';
+        }
+
+        return $linha['situacao'];
+    }
+
+
+    //Expedição (D-12): pago → separado e enviado → entregue. A passagem para
+    //enviado pede o rastreio: é o registrarEnvio(). Devolve a lista de erros (D-43).
+    public static function avancarSituacao($venda_id){
+        $proximas = ['pago' => 'separado', 'enviado' => 'entregue'];
+        $atual    = Venda::situacao($venda_id);
+
+        if (! isset($proximas[$atual])) {
+            return ['Este pedido não avança por aqui.'];
+        }
+
+        //"AND situacao = ?": se um clique anterior já avançou, este não muda nada
+        $sql = 'UPDATE venda SET situacao = ? WHERE id = ? AND situacao = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$proximas[$atual], $venda_id, $atual]);
+
+        return [];
+    }
+
+
+    //Separado → enviado, com o código de rastreio e a data de envio (RF013).
+    //O banco também exige o rastreio (ck_venda_rastreio). Devolve a lista de erros.
+    public static function registrarEnvio($venda_id, $rastreio){
+        $rastreio = trim($rastreio);
+
+        if ($rastreio === '' || strlen($rastreio) > 50) {
+            return ['Informe o código de rastreio, com até 50 caracteres.'];
+        }
+
+        if (Venda::situacao($venda_id) !== 'separado') {
+            return ['Só pedido separado pode ser enviado.'];
+        }
+
+        $sql =
+            'UPDATE venda SET situacao = \'enviado\', codigo_rastreio = ?, data_envio = NOW()
+            WHERE id = ?
+            AND situacao = \'separado\'';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$rastreio, $venda_id]);
+
+        return [];
+    }
+
+
+    //D-18: pedido pago ou separado vira cancelado, o pagamento vira estornado e as
+    //peças, que nunca saíram da loja, voltam ao estoque (D-49). Tudo numa transação;
+    //a trava impede que dois cliques reponham o estoque duas vezes.
+    public static function cancelar($venda_id){
+        conexao()->beginTransaction();
+
+        $venda = Venda::travar($venda_id);
+        if ($venda === null || ! in_array($venda['situacao'], ['pago', 'separado'], true)) {
+            conexao()->rollBack();
+            return ['Só pedido pago ou separado pode ser cancelado.'];
+        }
+
+        $itens = Venda::itens($venda_id);
+
+        Venda::mudarSituacao($venda_id, 'cancelado');
+        Pagamento::estornar($venda_id);
+        EntradaEstoque::reporPedido($venda_id, $itens);
+
+        conexao()->commit();
+        return [];
+    }
+
+
+    //D-18: pedido enviado ou entregue vira devolvido, e o pagamento vira estornado.
+    //O estoque NÃO volta sozinho: a peça pode não estar em condição de revenda, e a
+    //reentrada é decisão do administrador, pela entrada de estoque (motivo devolução).
+    public static function devolver($venda_id){
+        conexao()->beginTransaction();
+
+        $venda = Venda::travar($venda_id);
+        if ($venda === null || ! in_array($venda['situacao'], ['enviado', 'entregue'], true)) {
+            conexao()->rollBack();
+            return ['Só pedido enviado ou entregue pode ser devolvido.'];
+        }
+
+        Venda::mudarSituacao($venda_id, 'devolvido');
+        Pagamento::estornar($venda_id);
+
+        conexao()->commit();
+        return [];
+    }
+
+
+    //O pedido, TRAVADO até o fim da transação, ou null.
+    //Chamado só dentro de Venda::cancelar() e Venda::devolver().
+    public static function travar($venda_id){
+        $sql = 'SELECT id, situacao FROM venda WHERE id = ? FOR UPDATE';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$venda_id]);
+
+        $linha = $consulta->fetch();
+        if ($linha === false) {
+            return null;
+        }
+
+        return $linha;
+    }
+
+
+    //Chamado só dentro de Venda::cancelar() e Venda::devolver().
+    public static function mudarSituacao($venda_id, $situacao){
+        $sql = 'UPDATE venda SET situacao = ? WHERE id = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$situacao, $venda_id]);
     }
 }

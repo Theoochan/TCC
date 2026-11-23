@@ -6,6 +6,7 @@
 
 $secoes = [
     '/admin'            => 'Painel',
+    '/admin/pedidos'    => 'Pedidos',
     '/admin/produtos'   => 'Produtos',
     '/admin/categorias' => 'Categorias',
     '/admin/cores'      => 'Cores',

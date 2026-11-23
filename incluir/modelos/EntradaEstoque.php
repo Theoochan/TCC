@@ -78,7 +78,19 @@ class EntradaEstoque{
     }
 
 
-    //Chamado só dentro de EntradaEstoque::registrar().
+    //Devolve ao estoque as peças de um pedido cancelado antes do envio: elas nunca
+    //saíram da loja (D-49). Uma entrada de ajuste por item, com o nº do pedido na
+    //observação, para o histórico do estoque explicar a reposição.
+    //Chamado só dentro de Venda::cancelar(), que já abriu a transação.
+    public static function reporPedido($venda_id, $itens){
+        foreach ($itens as $item) {
+            EntradaEstoque::gravar($item['variante_produto_id'], $item['qtde_vendida'], 'ajuste', 'Cancelamento do pedido nº ' . $venda_id);
+            VarianteProduto::reporEstoque($item['variante_produto_id'], $item['qtde_vendida']);
+        }
+    }
+
+
+    //Chamado só dentro de EntradaEstoque::registrar() e EntradaEstoque::reporPedido().
     public static function gravar($variante_id, $qtde, $motivo, $observacao){
         $observacao = trim($observacao);
         if ($observacao === '') {

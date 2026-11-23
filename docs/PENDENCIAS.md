@@ -33,7 +33,7 @@ Responsáveis: **Igor** — documento, diagramas e slides · **Felipe** — cód
 | `DG-02` | Igor | ⚪ | Desenhar o diagrama de casos de uso (2.2) | — |
 | `DOC-05` | Igor | 🟡 | Escrever a seção 5 — referências | — |
 | `DOC-02` | Igor | 🟡 | Escrever a seção 3 — interfaces de vídeo e impressas | telas prontas (E9) |
-| `DOC-04` | Igor | 🟡 | Escrever a seção 4.4 — cinco consultas dos relatórios | E8 |
+| `DOC-04` | Igor | 🟡 | Escrever a seção 4.4 — cinco consultas dos relatórios | E8 ✅ |
 | `DOC-03` | Igor | ⚪ | Escrever a seção 4.1 — protótipo | telas prontas (E9) |
 | `DOC-07` | Igor | 🟡 | Slides da apresentação | documento fechado |
 | `DS-01` | Felipe | 🟡 | Aplicar nas telas `.dc.html` as correções de escopo | — |
@@ -64,8 +64,11 @@ material.
 
 ### DOC-04 🟡 Seção 4.4 — Consultas dos relatórios
 
-Não escrita. São as cinco consultas SQL definidas em `D-17`, que a entrega **E8** vai
-escrever e executar. O texto da seção sai delas.
+Não escrita. As cinco consultas SQL definidas em `D-17` estão prontas e testadas (E8):
+ficam juntas em `incluir/modelos/Relatorio.php`, cada uma com um comentário do que
+mostra. O texto da seção sai delas. As situações que contam como venda estão em
+`Venda::sqlVendida()` — `pago`, `separado`, `enviado`, `entregue` (D-17 regra 1,
+complementada pelo D-49).
 
 ### DOC-05 🟡 Seção 5 — Referências
 
@@ -95,7 +98,7 @@ EXPORTAR` e `FIM DA SEÇÃO DE TRABALHO`.
 
 Ainda não começados. Material que já existe pronto para virar slide:
 
-- `DECISOES.md` — 48 decisões com alternativas descartadas; a seção "Alternativas
+- `DECISOES.md` — 49 decisões com alternativas descartadas; a seção "Alternativas
   descartadas" de cada uma responde a "por que não fizeram de outro jeito?"
 - `D-38` — o padrão de projeto adotado (Table Data Gateway, Fowler), com a comparação
   contra modelo único e contra agregados de DDD
@@ -110,7 +113,7 @@ Ainda não começados. Material que já existe pronto para virar slide:
 
 ### DG-01 🟡 Substituir as três imagens de diagrama
 As especificações estão escritas no `TCC.md` (2.1, 2.3.1 e 2.4.1) e conferem com as
-48 decisões. Falta reproduzi-las nas ferramentas e trocar os PNG em `docs/diagramas/`:
+49 decisões. Falta reproduzi-las nas ferramentas e trocar os PNG em `docs/diagramas/`:
 
 - **2.1 Diagrama geral** — árvore de módulos (8 cadastros, 4 movimentações, 5 relatórios)
 - **2.3 Diagrama de classes** — 13 classes, operações próprias e multiplicidades (Astah)

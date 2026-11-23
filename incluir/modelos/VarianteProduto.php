@@ -197,7 +197,7 @@ class VarianteProduto{
 
 
     //Soma ao estoque (ou subtrai, no ajuste negativo). Nome da seção 2.3.
-    //Chamado só dentro de EntradaEstoque::registrar().
+    //Chamado só dentro de EntradaEstoque::registrar() e EntradaEstoque::reporPedido().
     public static function reporEstoque($variante_id, $qtde){
         $sql = 'UPDATE variante_produto SET qtd_estoque = qtd_estoque + ? WHERE id = ?';
 

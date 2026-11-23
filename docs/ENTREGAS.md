@@ -224,24 +224,27 @@ estoque — e ele aparece na vitrine.
 explica que se deve inativar; a restrição `RESTRICT` do banco é a segunda barreira (D-48).
 ---
 
-## E8 — Painel: pedidos e relatórios · M ⬜
+## E8 — Painel: pedidos e relatórios · M ✅
 
 | | |
 |---|---|
 | **Requisitos** | RF013 processar pedido |
 | **Fecha no documento** | seção 4.4 (consultas dos relatórios) |
 
-- [ ] Fila de pedidos pagos, com avanço de situação: separado → enviado → entregue
-- [ ] Registro do código de rastreio, obrigatório para enviar (garantido por `CHECK`)
-- [ ] Registro de cancelamento e devolução (D-18)
-- [ ] Os **cinco relatórios** de D-17, cada um com sua consulta SQL — que é também o conteúdo
-  da seção 4.4
+- [x] Fila de pedidos pagos, com avanço de situação: separado → enviado → entregue
+  (`/admin/pedidos`, D-49)
+- [x] Registro do código de rastreio, obrigatório para enviar (garantido por `CHECK`)
+- [x] Registro de cancelamento e devolução (D-18); no cancelamento, as peças voltam ao
+  estoque sozinhas (D-49)
+- [x] Os **cinco relatórios** de D-17, cada um com sua consulta SQL — que é também o conteúdo
+  da seção 4.4 (`incluir/modelos/Relatorio.php`, no `/admin`)
 
 **Demonstra:** levar um pedido de `pago` a `entregue`; abrir os cinco relatórios com dados
 reais.
 
 **Verificar:** os relatórios de venda **não** incluem pedidos `aguardando_pagamento`,
-`expirado` nem `cancelado` (regra 1 de D-17).
+`expirado`, `cancelado` nem `devolvido` (regra 1 de D-17, complementada pelo D-49), e
+"Pagamentos Recebidos" não inclui pagamento `estornado`.
 
 ---
 
@@ -298,7 +301,7 @@ E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9
                  │
                  └──> E3 ✅ ──> E4 ✅ ──> E5 ✅ ──> E6 ✅
                                  │         │
-                                 └─────────┴───> E7 ✅ ──> E8
+                                 └─────────┴───> E7 ✅ ──> E8 ✅
 
 E10 corre em paralelo, a qualquer momento
 ```

@@ -77,4 +77,18 @@ class Pagamento{
 
         return [];
     }
+
+
+    //Registra o estorno do pagamento aprovado (D-18). A devolução do dinheiro é
+    //feita fora do sistema, junto ao provedor; aqui fica só o registro.
+    //Chamado só dentro de Venda::cancelar() e Venda::devolver().
+    public static function estornar($venda_id){
+        $sql =
+            'UPDATE pagamento SET situacao = \'estornado\'
+            WHERE venda_id = ?
+            AND situacao = \'aprovado\'';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([$venda_id]);
+    }
 }

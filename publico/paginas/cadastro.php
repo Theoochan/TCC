@@ -22,7 +22,7 @@ require __DIR__ . '/../../incluir/topo.php';
 <h1 class="titulo text-4xl md:text-5xl font-black mb-10">Criar conta</h1>
 
 <?php if (count($erros) > 0): ?>
-    <div class="bg-[#e8dcc0] border-l-[3px] border-[#a63a2a] px-4 py-3 mb-10">
+    <div class="aviso mb-10">
         <p class="mb-2">Corrija para continuar:</p>
         <ul class="list-disc pl-5">
             <?php foreach ($erros as $erro): ?>
@@ -35,10 +35,10 @@ require __DIR__ . '/../../incluir/topo.php';
 <!-- Estilo dos campos segue docs/design/Checkout.dc.html: rótulo em itálico
      acima, campo só sublinhado. Os campos são repreenchidos com o que foi
      enviado; senha e confirmação, não. -->
-<form method="post" action="/cadastro" class="flex flex-col gap-16">
+<form method="post" action="/cadastro" class="flex flex-col gap-8">
     <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
 
-    <section>
+    <section class="bg-[#e8dcc0] px-6 py-8">
         <div class="flex justify-between items-baseline mb-7">
             <h2 class="titulo text-3xl font-bold">Seus dados</h2>
             <a href="/entrar" class="italic text-sm text-[#0f1e3d]/65 underline underline-offset-4">
@@ -51,7 +51,7 @@ require __DIR__ . '/../../incluir/topo.php';
                 <span class="italic text-xs text-[#0f1e3d]/55">Nome completo</span>
                 <input type="text" name="nome" required
                        value="<?= escapar($_POST['nome'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                       class="campo">
             </label>
 
             <label class="flex flex-col gap-2">
@@ -59,7 +59,7 @@ require __DIR__ . '/../../incluir/topo.php';
                 <input type="text" name="cpf" required inputmode="numeric"
                        placeholder="000.000.000-00"
                        value="<?= escapar($_POST['cpf'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] placeholder:text-[#0f1e3d]/30 focus:outline-none focus:border-[#a63a2a]">
+                       class="campo placeholder:text-[#0f1e3d]/30">
             </label>
 
             <label class="flex flex-col gap-2">
@@ -67,19 +67,19 @@ require __DIR__ . '/../../incluir/topo.php';
                 <input type="tel" name="telefone" required
                        placeholder="(00) 00000-0000"
                        value="<?= escapar($_POST['telefone'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] placeholder:text-[#0f1e3d]/30 focus:outline-none focus:border-[#a63a2a]">
+                       class="campo placeholder:text-[#0f1e3d]/30">
             </label>
 
             <label class="flex flex-col gap-2 md:col-span-2">
                 <span class="italic text-xs text-[#0f1e3d]/55">E-mail</span>
                 <input type="email" name="email" required
                        value="<?= escapar($_POST['email'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                       class="campo">
             </label>
         </div>
     </section>
 
-    <section>
+    <section class="bg-[#e8dcc0] px-6 py-8">
         <h2 class="titulo text-3xl font-bold mb-7">Endereço</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-x-6 gap-y-8 mb-8">
@@ -88,7 +88,7 @@ require __DIR__ . '/../../incluir/topo.php';
                 <input type="text" name="cep" required inputmode="numeric"
                        placeholder="00000-000"
                        value="<?= escapar($_POST['cep'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] placeholder:text-[#0f1e3d]/30 focus:outline-none focus:border-[#a63a2a]">
+                       class="campo placeholder:text-[#0f1e3d]/30">
             </label>
 
             <label class="flex flex-col gap-2">
@@ -96,14 +96,14 @@ require __DIR__ . '/../../incluir/topo.php';
                 <input type="text" name="endereco" required
                        placeholder="Rua, avenida"
                        value="<?= escapar($_POST['endereco'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] placeholder:text-[#0f1e3d]/30 focus:outline-none focus:border-[#a63a2a]">
+                       class="campo placeholder:text-[#0f1e3d]/30">
             </label>
 
             <label class="flex flex-col gap-2">
                 <span class="italic text-xs text-[#0f1e3d]/55">Número</span>
                 <input type="text" name="numero" required
                        value="<?= escapar($_POST['numero'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                       class="campo">
             </label>
 
             <label class="flex flex-col gap-2">
@@ -111,7 +111,7 @@ require __DIR__ . '/../../incluir/topo.php';
                 <input type="text" name="complemento"
                        placeholder="Apartamento, bloco"
                        value="<?= escapar($_POST['complemento'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] placeholder:text-[#0f1e3d]/30 focus:outline-none focus:border-[#a63a2a]">
+                       class="campo placeholder:text-[#0f1e3d]/30">
             </label>
         </div>
 
@@ -121,13 +121,13 @@ require __DIR__ . '/../../incluir/topo.php';
                 <span class="italic text-xs text-[#0f1e3d]/55">Cidade</span>
                 <input type="text" name="cidade" required
                        value="<?= escapar($_POST['cidade'] ?? '') ?>"
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                       class="campo">
             </label>
 
             <label class="flex flex-col gap-2">
                 <span class="italic text-xs text-[#0f1e3d]/55">Estado</span>
                 <select name="uf" required
-                        class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                        class="campo">
                     <option value="">Escolha</option>
                     <?php foreach (listaUfs() as $sigla): ?>
                         <option value="<?= escapar($sigla) ?>"
@@ -140,20 +140,20 @@ require __DIR__ . '/../../incluir/topo.php';
         </div>
     </section>
 
-    <section>
+    <section class="bg-[#e8dcc0] px-6 py-8">
         <h2 class="titulo text-3xl font-bold mb-7">Acesso</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8">
             <label class="flex flex-col gap-2">
                 <span class="italic text-xs text-[#0f1e3d]/55">Senha — mínimo de 8 caracteres</span>
                 <input type="password" name="senha" required
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                       class="campo">
             </label>
 
             <label class="flex flex-col gap-2">
                 <span class="italic text-xs text-[#0f1e3d]/55">Confirme a senha</span>
                 <input type="password" name="confirmacao" required
-                       class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                       class="campo">
             </label>
         </div>
     </section>
@@ -176,7 +176,7 @@ require __DIR__ . '/../../incluir/topo.php';
         </label>
 
         <button type="submit"
-                class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-6 py-4 w-full md:w-auto md:self-start cursor-pointer hover:bg-[#a63a2a]">
+                class="botao w-full md:w-auto md:self-start">
             Criar conta
         </button>
     </div>

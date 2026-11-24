@@ -29,12 +29,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require __DIR__ . '/../../incluir/topo.php';
 ?>
 
-<!-- Mesmo estilo de campo do cadastro, que segue docs/design/Checkout.dc.html -->
-<div class="max-w-sm mx-auto">
+<!-- Caixa areia com o emblema da marca (D-50). Mesmo estilo de campo do cadastro. -->
+<div class="max-w-sm mx-auto bg-[#e8dcc0] px-8 py-10">
+    <!-- O emblema W é o mesmo desenho do topo; aria-hidden porque é só desenho -->
+    <svg viewBox="0 0 96 88" class="w-10 h-10 mx-auto mb-4" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M7 4 L30 4 L30 13 L24 13 L38 30 L41.5 21.5 L46 23.2 L50.5 21.5 L54 30 L72 13 L66 13 L66 4 L89 4 L89 13 L66 33 L66 74 L48 84 L30 74 L30 33 L7 13 Z M47.5 38.5 L55 43.5 L56 65 L47 75 L40 66.5 L39.7 45.5 Z M42.9 25.6 L44.1 25.6 L44.1 28.6 L42.9 28.6 Z M48 25.6 L49.2 25.6 L49.2 28.6 L48 28.6 Z"/>
+    </svg>
+
     <h1 class="titulo text-4xl md:text-5xl font-black mb-10 text-center">Entrar</h1>
 
     <?php if ($erro !== ''): ?>
-        <p class="bg-[#e8dcc0] border-l-[3px] border-[#a63a2a] px-4 py-3 mb-8">
+        <p class="aviso mb-8">
             <?= escapar($erro) ?>
         </p>
     <?php endif; ?>
@@ -46,17 +51,16 @@ require __DIR__ . '/../../incluir/topo.php';
             <span class="italic text-xs text-[#0f1e3d]/55">E-mail</span>
             <input type="email" name="email" required autofocus
                    value="<?= escapar($email) ?>"
-                   class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                   class="campo">
         </label>
 
         <label class="flex flex-col gap-2">
             <span class="italic text-xs text-[#0f1e3d]/55">Senha</span>
             <input type="password" name="senha" required
-                   class="py-2.5 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+                   class="campo">
         </label>
 
-        <button type="submit"
-                class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-6 py-4 w-full cursor-pointer hover:bg-[#a63a2a]">
+        <button type="submit" class="botao w-full">
             Entrar
         </button>
     </form>

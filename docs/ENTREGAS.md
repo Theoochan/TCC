@@ -249,7 +249,7 @@ reais.
 
 ---
 
-## E9 — Acabamento visual · M 🔄
+## E9 — Acabamento visual · M ✅
 
 | | |
 |---|---|
@@ -272,7 +272,8 @@ nada de selo de desconto, novidade, drop, cupom ou newsletter.
 - [x] **Camada 4 — Painel:** indicadores no topo do painel e barra em "Vendas por tamanho";
   contadores e cartões na fila; miniatura na lista de produtos; seções em caixas areia e
   classes da casa em todas as telas do painel (D-50)
-- [ ] **Camada 5 — Conta:** entrar, cadastro, termos, 403 e 404
+- [x] **Camada 5 — Conta:** entrar numa caixa com o emblema; cadastro em três caixas; termos;
+  403, 404 e 413 com um desenho só (`incluir/pagina-erro.php`)
 - [x] Estados vazios: sacola vazia, busca sem resultado, nenhum pedido (feitos nas
   entregas de cada tela)
 
@@ -304,7 +305,7 @@ Corre em paralelo, não depende de código.
 ## Ordem e dependências
 
 ```
-E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9
+E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9 ✅
                  │
                  └──> E3 ✅ ──> E4 ✅ ──> E5 ✅ ──> E6 ✅
                                  │         │

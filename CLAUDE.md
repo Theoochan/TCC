@@ -105,6 +105,8 @@ atualizado. O que o avaliador pergunta é por que não foi do outro jeito.
       topo.php     começo do HTML; a página define $titulo antes
       rodape.php   fim do HTML
       menu-painel.php  navegação das telas de /admin
+      card-produto.php card de produto da vitrine e do "Mais em"
+      pagina-erro.php  desenho comum das páginas 403, 404 e 413
       protegido.php / protegido-admin.php   exigem login e papel
     server.php   roteador do servidor embutido (só desenvolvimento)
 

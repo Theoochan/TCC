@@ -27,7 +27,7 @@ fotografia, os outros são mantidos.
 | E6 Meus pedidos | ✅ |
 | E7 Painel: cadastros e estoque | ✅ — com o escopo reduzido do D-48 |
 | E8 Painel: pedidos e relatórios | ✅ — feita em 23/11, depois deste retrato (D-49) |
-| E9 Acabamento visual | 🔄 — em cinco camadas (D-50); 1 a 4 (base, loja, compra, painel) feitas em 23/11 |
+| E9 Acabamento visual | ✅ — em cinco camadas (D-50), feita em 23/11 |
 | E10 Documento e diagramas | 🔄 — com o Igor |
 
 - **Último commit:** `fc07d78` "transferindo de maquina", que levou a E7 inteira, os

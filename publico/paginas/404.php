@@ -1,17 +1,10 @@
 <?php
 
-$titulo = 'Página não encontrada';
-$estreita = true; //Tela de formulário ou de texto: largura estreita (D-50)
+//Página não encontrada: rota que não existe, ou produto fora da loja (D-48).
 
-require __DIR__ . '/../../incluir/topo.php';
-?>
+$titulo   = 'Página não encontrada';
+$codigo   = '404';
+$frase    = 'Esta página não existe.';
+$mensagem = 'Confira o endereço ou volte para a loja.';
 
-<p class="rotulo text-[11px] uppercase tracking-[0.3em] text-[#a63a2a] mb-3">404</p>
-
-<h1 class="titulo text-4xl font-black leading-tight mb-6">
-    Esta página não existe.
-</h1>
-
-<p><a href="/" class="text-[#a63a2a] underline">Voltar para a loja</a></p>
-
-<?php require __DIR__ . '/../../incluir/rodape.php'; ?>
+require __DIR__ . '/../../incluir/pagina-erro.php';

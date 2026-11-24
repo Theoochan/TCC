@@ -13,7 +13,7 @@ require __DIR__ . '/../../incluir/topo.php';
 <p class="italic text-sm text-[#0f1e3d]/65 mb-10">Versão <?= escapar(TERMOS_VERSAO) ?></p>
 
 <!-- Aviso de rascunho: sai quando o texto definitivo entrar (DOC-08) -->
-<div class="bg-[#e8dcc0] border-l-[3px] border-[#a63a2a] px-4 py-3">
+<div class="aviso">
     <p class="rotulo text-xs uppercase tracking-[0.16em] text-[#a63a2a] mb-2">Rascunho</p>
     <p>
         O texto destes termos está em elaboração. Ele vai descrever quais dados

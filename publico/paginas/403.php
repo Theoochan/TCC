@@ -1,17 +1,10 @@
 <?php
 
-$titulo = 'Acesso negado';
-$estreita = true; //Tela de formulário ou de texto: largura estreita (D-50)
+//Acesso negado: rota protegida, ou formulário com token inválido (D-44).
 
-require __DIR__ . '/../../incluir/topo.php';
-?>
+$titulo   = 'Acesso negado';
+$codigo   = '403';
+$frase    = 'Você não tem acesso a esta página.';
+$mensagem = 'Esta área é restrita, ou o formulário enviado não vale mais. Volte e tente de novo.';
 
-<p class="rotulo text-[11px] uppercase tracking-[0.3em] text-[#a63a2a] mb-3">403</p>
-
-<h1 class="titulo text-4xl font-black leading-tight mb-6">
-    Você não tem acesso a esta página.
-</h1>
-
-<p><a href="/" class="text-[#a63a2a] underline">Voltar para a loja</a></p>
-
-<?php require __DIR__ . '/../../incluir/rodape.php'; ?>
+require __DIR__ . '/../../incluir/pagina-erro.php';

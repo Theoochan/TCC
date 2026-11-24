@@ -266,7 +266,9 @@ nada de selo de desconto, novidade, drop, cupom ou newsletter.
   com foto; página de produto com parcelas, blocos que abrem e "Mais em" sem o próprio
   produto; o card num arquivo só (`incluir/card-produto.php`), com a foto da cor filtrada
   (`Produto::sqlCorDoCard()`); as fotos novas no lugar das provisórias (D-50)
-- [ ] **Camada 3 — Compra:** sacola e checkout em duas colunas, meus pedidos
+- [x] **Camada 3 — Compra:** sacola e checkout em duas colunas, com o resumo vindo do
+  modelo (`CarrinhoItem::resumo()`, `Venda::resumo()`); o frete já aparece na sacola (D-50);
+  meus pedidos com a situação em rótulo
 - [ ] **Camada 4 — Painel:** relatórios, fila de pedidos e cadastros
 - [ ] **Camada 5 — Conta:** entrar, cadastro, termos, 403 e 404
 - [x] Estados vazios: sacola vazia, busca sem resultado, nenhum pedido (feitos nas

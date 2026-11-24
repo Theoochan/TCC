@@ -112,6 +112,36 @@ class CarrinhoItem{
     }
 
 
+    //O resumo da sacola: peças, subtotal, frete pelo CEP do cadastro — o mesmo cálculo
+    //do fechamento (D-04) —, total e em quantas vezes ele pode ser pago (D-03).
+    //Fora da área de entrega, frete vem null e o total é só o dos itens (D-50).
+    public static function resumo($usuario_id, $itens){
+        $usuario  = Usuario::buscar($usuario_id);
+        $frete    = FaixaFrete::calcularPara($usuario['cep']);
+        $subtotal = round(CarrinhoItem::total($itens), 2);
+
+        $pecas = 0;
+        foreach ($itens as $item) {
+            $pecas = $pecas + $item['qtde'];
+        }
+
+        //round: soma de decimais deixa resto (239.70000000000002), e as parcelas
+        //dependem do total exato
+        $total = $subtotal;
+        if ($frete !== null) {
+            $total = round($subtotal + $frete['valor'], 2);
+        }
+
+        return [
+            'pecas'    => $pecas,
+            'subtotal' => $subtotal,
+            'frete'    => $frete,
+            'total'    => $total,
+            'parcelas' => Pagamento::parcelasPermitidas($total),
+        ];
+    }
+
+
     //O que impede comprar o item como está, ou texto vazio se não houver nada.
     //Usa a linha de listar(): não consulta o banco.
     public static function aviso($item){

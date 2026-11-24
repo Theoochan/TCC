@@ -1,13 +1,13 @@
 <?php
 
-//A sacola do cliente: itens com o preço vigente do catálogo (D-09) e o total.
+//A sacola do cliente: itens com o preço vigente do catálogo (D-09) e, ao lado, o
+//resumo com o frete pelo CEP do cadastro (D-50).
 //Alterar e remover são formulários para /sacola/alterar e /sacola/remover.
 
 $titulo = 'Sacola';
-$estreita = true; //Estreita até a camada 3 da E9 redesenhar a tela (D-50)
 
-$itens = CarrinhoItem::listar($_SESSION['usuario_id']);
-$total = CarrinhoItem::total($itens);
+$itens  = CarrinhoItem::listar($_SESSION['usuario_id']);
+$resumo = CarrinhoItem::resumo($_SESSION['usuario_id'], $itens);
 
 require __DIR__ . '/../../incluir/topo.php';
 ?>
@@ -18,6 +18,8 @@ require __DIR__ . '/../../incluir/topo.php';
     <p class="italic text-[#0f1e3d]/65 mb-6">Sua sacola está vazia.</p>
     <a href="/" class="underline underline-offset-4">Voltar à loja</a>
 <?php else: ?>
+<!-- Duas colunas no computador: itens | resumo. No celular, o resumo desce. -->
+<div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-10 lg:gap-14 items-start">
     <ul class="border-t border-[#0f1e3d]/20">
         <?php foreach ($itens as $item): ?>
             <?php $aviso = CarrinhoItem::aviso($item); ?>
@@ -55,7 +57,7 @@ require __DIR__ . '/../../incluir/topo.php';
                             <input type="number" name="qtde" min="1" required
                                    max="<?= escapar(VarianteProduto::quantidadeDisponivel($item)) ?>"
                                    value="<?= escapar($item['qtde']) ?>"
-                                   class="w-16 py-1 bg-transparent border-b border-[#0f1e3d] text-center focus:outline-none focus:border-[#a63a2a]">
+                                   class="campo w-16 text-center">
                             <button type="submit" class="text-sm underline underline-offset-4 cursor-pointer">Atualizar</button>
                         </form>
 
@@ -72,21 +74,49 @@ require __DIR__ . '/../../incluir/topo.php';
         <?php endforeach; ?>
     </ul>
 
-    <div class="flex justify-between items-baseline pt-6">
-        <span class="rotulo uppercase tracking-[0.16em]">Total</span>
-        <span class="titulo text-2xl font-bold"><?= escapar(dinheiro($total)) ?></span>
-    </div>
-    <p class="italic text-sm text-[#0f1e3d]/65 mt-2">O frete é calculado no fechamento do pedido.</p>
+    <aside class="bg-[#e8dcc0] px-6 py-8">
+        <p class="rotulo text-xs uppercase tracking-[0.16em] mb-5">Resumo do pedido</p>
 
-    <!-- Fechar o pedido reserva as peças por 15 minutos (D-01). Um pedido não pago
-         por cliente: se houver outro aguardando, ele é cancelado (D-31). -->
-    <form method="post" action="/checkout/abrir" class="mt-8">
-        <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
-        <button type="submit"
-                class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-6 py-4 w-full cursor-pointer hover:bg-[#a63a2a]">
-            Fechar pedido
-        </button>
-    </form>
+        <div class="flex justify-between gap-4 mb-2">
+            <span>Subtotal (<?= escapar($resumo['pecas']) ?> peça<?= $resumo['pecas'] > 1 ? 's' : '' ?>)</span>
+            <span class="rotulo whitespace-nowrap"><?= escapar(dinheiro($resumo['subtotal'])) ?></span>
+        </div>
+
+        <?php if ($resumo['frete'] !== null): ?>
+            <div class="flex justify-between gap-4">
+                <span>Frete</span>
+                <span class="rotulo whitespace-nowrap"><?= escapar(dinheiro($resumo['frete']['valor'])) ?></span>
+            </div>
+            <p class="italic text-sm text-[#0f1e3d]/65">até <?= escapar($resumo['frete']['prazo_dias']) ?> dias úteis</p>
+        <?php else: ?>
+            <!-- O botão continua: quem recusa é o Venda::abrirCheckout(), com a mesma mensagem -->
+            <p class="text-sm text-[#a63a2a]">Ainda não entregamos no CEP do seu cadastro.</p>
+        <?php endif; ?>
+
+        <div class="flex justify-between items-baseline border-t border-[#0f1e3d]/25 mt-5 pt-5">
+            <span class="rotulo uppercase tracking-[0.16em]">Total</span>
+            <span class="titulo text-2xl font-bold"><?= escapar(dinheiro($resumo['total'])) ?></span>
+        </div>
+        <?php if ($resumo['parcelas'] > 1): ?>
+            <p class="italic text-sm text-[#0f1e3d]/65 text-right mt-1">
+                ou até <?= escapar($resumo['parcelas']) ?>× de <?= escapar(dinheiro($resumo['total'] / $resumo['parcelas'])) ?> sem juros
+            </p>
+        <?php endif; ?>
+
+        <!-- Fechar o pedido reserva as peças por 15 minutos (D-01). Um pedido não pago
+             por cliente: se houver outro aguardando, ele é cancelado (D-31). -->
+        <form method="post" action="/checkout/abrir" class="mt-6">
+            <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
+            <button type="submit" class="botao w-full">Fechar pedido</button>
+        </form>
+
+        <a href="/" class="block text-center italic text-sm underline underline-offset-4 mt-4">continuar comprando</a>
+
+        <p class="text-xs text-[#0f1e3d]/65 border-t border-[#0f1e3d]/25 mt-6 pt-4">
+            Devolução em até 7 dias após o recebimento (CDC).
+        </p>
+    </aside>
+</div>
 <?php endif; ?>
 
 <?php

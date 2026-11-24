@@ -2419,6 +2419,11 @@ tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
     destoa na demonstração. Custa um método curto, `Produto::relacionados()`.
 11. **Capa, faixa e manifesto só na vitrine inicial**, sem filtro nem busca. A capa é só
     tipografia — as fotos dos banners não foram geradas — e ocupa a largura do conteúdo.
+12. **O frete aparece na sacola**, pelo mesmo cálculo do fechamento (`FaixaFrete::calcularPara()`
+    com o CEP do cadastro), e o total da sacola já o inclui. Sem faixa para o CEP, a sacola
+    avisa e mostra o total só dos itens; o botão "Fechar pedido" continua, e quem recusa é o
+    `Venda::abrirCheckout()`. O resumo vem do modelo: `CarrinhoItem::resumo()` na sacola e
+    `Venda::resumo()` na tela do pedido.
 
 **Alternativas descartadas:**
 
@@ -2444,6 +2449,9 @@ tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
   acompanha o filtro.
 - *Capa de ponta a ponta da tela.* Exige sair da largura do conteúdo com um truque de CSS
   que, no Windows, cria rolagem lateral.
+- *Na sacola, só a frase "o frete é calculado no fechamento".* Escondia do cliente um valor
+  que o sistema já sabe calcular — a sacola exige login, e o CEP está no cadastro —, e o CEP
+  fora da área só aparecia no clique de fechar.
 
 **Consequências:**
 
@@ -2458,6 +2466,8 @@ tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
 - A condição "cor à venda" (variante ativa) passa a aparecer em três consultas — o filtro
   do `listar()`, o `coresDisponiveis()` e o `sqlCorDoCard()`. Juntá-las num pedaço só fica
   para depois, para não mexer agora em consulta que funciona.
+- O "ou até N×" da sacola é calculado sobre o total com frete — o mesmo valor que o
+  checkout parcela —, então a sacola nunca promete mais parcelas do que o checkout permite.
 
 ---
 

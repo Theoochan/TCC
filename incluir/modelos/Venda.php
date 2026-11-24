@@ -205,6 +205,28 @@ class Venda{
     }
 
 
+    //O resumo da tela do pedido: peças, subtotal dos itens, total com frete e em
+    //quantas vezes ele pode ser pago (D-03). O total continua vindo do calcularTotal().
+    public static function resumo($venda, $itens){
+        $pecas    = 0;
+        $subtotal = 0;
+
+        foreach ($itens as $item) {
+            $pecas    = $pecas + $item['qtde_vendida'];
+            $subtotal = $subtotal + $item['subtotal'];
+        }
+
+        $total = Venda::calcularTotal($venda, $itens);
+
+        return [
+            'pecas'    => $pecas,
+            'subtotal' => round($subtotal, 2),
+            'total'    => $total,
+            'parcelas' => Pagamento::parcelasPermitidas($total),
+        ];
+    }
+
+
     //Leva a 'expirado' os pedidos cuja reserva venceu. O estoque já voltou sozinho,
     //porque o sqlReservado só conta reserva vigente; isto atualiza a situação.
     public static function expirarVencidas(){

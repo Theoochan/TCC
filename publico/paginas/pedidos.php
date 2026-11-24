@@ -3,7 +3,7 @@
 //Meus pedidos (RF011, D-11): lista com a situação, sem tela de detalhe.
 
 $titulo = 'Meus pedidos';
-$estreita = true; //Estreita até a camada 3 da E9 redesenhar a tela (D-50)
+$estreita = true; //Lista de uma coluna: lê melhor estreita (D-50)
 
 //D-47: sem isto, pedido com reserva vencida apareceria como "aguardando"
 Venda::expirarVencidas();
@@ -27,19 +27,24 @@ require __DIR__ . '/../../incluir/topo.php';
                         <?= escapar(dataHora($pedido['created_at'])) ?> · <?= escapar($pedido['pecas']) ?> peça(s)
                     </p>
 
+                    <!-- A situação como rótulo: em tijolo a que pede atenção do cliente
+                         (falta pagar, ou foi cancelado), neutra nas demais -->
                     <p class="mt-2">
-                        <?= escapar(Venda::rotuloSituacao($pedido['situacao'])) ?>
+                        <span class="rotulo text-xs uppercase tracking-[0.16em]
+                                     <?= in_array($pedido['situacao'], ['aguardando_pagamento', 'cancelado'], true) ? 'text-[#a63a2a]' : '' ?>">
+                            <?= escapar(Venda::rotuloSituacao($pedido['situacao'])) ?>
+                        </span>
 
                         <?php if ($pedido['codigo_rastreio'] !== null): ?>
-                            · Rastreio <span class="rotulo"><?= escapar($pedido['codigo_rastreio']) ?></span>
+                            <span class="text-sm">· Rastreio <span class="rotulo"><?= escapar($pedido['codigo_rastreio']) ?></span></span>
                         <?php endif; ?>
                     </p>
 
                     <?php if ($pedido['situacao'] === 'aguardando_pagamento'): ?>
-                        <p class="text-sm text-[#a63a2a] mt-1">
+                        <p class="text-sm text-[#a63a2a] mt-1 mb-3">
                             Reservado até <?= escapar(date('H:i', strtotime($pedido['reserva_expira_em']))) ?>
-                            · <a href="/checkout" class="underline underline-offset-4">Pagar</a>
                         </p>
+                        <a href="/checkout" class="botao-contorno text-sm">Pagar</a>
                     <?php endif; ?>
                 </div>
 

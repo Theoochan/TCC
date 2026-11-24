@@ -21,6 +21,22 @@ require __DIR__ . '/../incluir/modelos.php';
 session_start();
 
 
+// ── Envio grande demais ─────────────────────────────────────────
+// Acima do post_max_size do php.ini (8 MB), o PHP descarta o formulário inteiro,
+// token junto: chega um POST com conteúdo (CONTENT_LENGTH) e $_POST e $_FILES
+// vazios. Sem esta verificação, a de CSRF logo abaixo responderia 403 sem
+// explicação (D-48). 413 é o código HTTP de "conteúdo grande demais".
+
+$tamanhoEnviado = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tamanhoEnviado > 0
+    && count($_POST) === 0 && count($_FILES) === 0) {
+    http_response_code(413);
+    require __DIR__ . '/paginas/413.php';
+    exit;
+}
+
+
 // ── Proteção contra CSRF ────────────────────────────────────────
 //  POST precisa trazer o token que a página desenhou no formulário.
 // Feita aqui, antes de qualquer página carregar, pelo mesmo motivo da

@@ -2294,7 +2294,10 @@ produto sem nenhuma variante ativa, inclusive o recém-cadastrado, cuja página 
   banco é a segunda barreira".
 - Arquivo acima do `post_max_size` (8 MB) faz o PHP descartar o formulário inteiro,
   inclusive o token, e a resposta é 403 sem explicação. Sem JavaScript não há como avisar
-  antes — limitação conhecida.
+  antes — limitação conhecida. *Corrigido em 2026-11-23: o `index.php` reconhece o envio
+  descartado (POST com conteúdo e `$_POST` e `$_FILES` vazios) antes da verificação de CSRF
+  e mostra a página 413, com o limite de foto. Avisar antes do envio continua impossível sem
+  JavaScript.*
 - A foto PNG é re-codificada como JPEG (D-40): áreas transparentes ficam pretas. Para foto
   de produto, aceitável.
 - O `ENTREGAS.md` registra a E7 com o escopo desta decisão.

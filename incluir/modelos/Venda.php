@@ -403,6 +403,14 @@ class Venda{
     }
 
 
+    //Quantos pedidos pagos esperam separação: o primeiro número do painel (D-50).
+    public static function contarASeparar(){
+        $sql = 'SELECT COUNT(*) AS total FROM venda WHERE situacao = \'pago\'';
+
+        return (int) conexao()->query($sql)->fetch()['total'];
+    }
+
+
     //A situação atual do pedido, ou texto vazio se ele não existe.
     public static function situacao($venda_id){
         $sql = 'SELECT situacao FROM venda WHERE id = ?';

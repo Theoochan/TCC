@@ -111,6 +111,38 @@ class Relatorio{
     }
 
 
+    //Os números do topo do painel (D-50), somados das linhas que os relatórios já
+    //trouxeram — sem consulta nova —, mais quantos pedidos esperam separação.
+    public static function indicadores($clientes, $estoque){
+        $vendido = 0;
+        $pedidos = 0;
+        foreach ($clientes as $linha) {
+            $vendido = $vendido + $linha['valor_total'];
+            $pedidos = $pedidos + $linha['pedidos'];
+        }
+
+        $estoqueBaixo = 0;
+        foreach ($estoque as $linha) {
+            if (Relatorio::estoqueBaixo($linha)) {
+                $estoqueBaixo = $estoqueBaixo + 1;
+            }
+        }
+
+        $ticket = 0;
+        if ($pedidos > 0) {
+            $ticket = round($vendido / $pedidos, 2);
+        }
+
+        return [
+            'vendido'       => $vendido,
+            'pedidos'       => $pedidos,
+            'ticket'        => $ticket,
+            'estoque_baixo' => $estoqueBaixo,
+            'a_separar'     => Venda::contarASeparar(),
+        ];
+    }
+
+
     //Pagamentos Recebidos: a entrada de caixa. Só pagamento aprovado — o estornado
     //voltou ao cliente (D-49). DATE_FORMAT transforma a data em texto ("2026-11");
     //esse texto vira o grupo do mês, e com o ano na frente ele também ordena certo.

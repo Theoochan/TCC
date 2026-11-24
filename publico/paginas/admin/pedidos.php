@@ -16,15 +16,22 @@ $fila = Venda::fila();
 
 require __DIR__ . '/../../../incluir/topo.php';
 require __DIR__ . '/../../../incluir/menu-painel.php';
-
-$campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]';
-$botao = 'rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 cursor-pointer hover:bg-[#0f1e3d] hover:text-[#f4ecd8]';
 ?>
 
 <h1 class="titulo text-4xl md:text-5xl font-black mb-10">Pedidos</h1>
 
+<!-- Contadores (D-50): cada um leva à sua etapa nesta mesma página, pela âncora #id -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+    <?php foreach ($etapas as $situacao => $nome): ?>
+        <a href="#<?= $situacao ?>" class="bg-[#e8dcc0] px-6 py-6 block hover:underline">
+            <p class="rotulo text-xs uppercase tracking-[0.14em]"><?= $nome ?></p>
+            <p class="titulo text-3xl font-black mt-2"><?= count($fila[$situacao]) ?></p>
+        </a>
+    <?php endforeach; ?>
+</div>
+
 <?php foreach ($etapas as $situacao => $nome): ?>
-    <section class="mb-14">
+    <section id="<?= $situacao ?>" class="mb-14">
         <h2 class="titulo text-2xl font-bold mb-4">
             <?= $nome ?> <span class="rotulo text-sm font-normal text-[#0f1e3d]/55">(<?= count($fila[$situacao]) ?>)</span>
         </h2>
@@ -32,9 +39,9 @@ $botao = 'rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 c
         <?php if (count($fila[$situacao]) === 0): ?>
             <p class="italic text-[#0f1e3d]/65">Nenhum pedido.</p>
         <?php else: ?>
-            <ul class="border-t border-[#0f1e3d]/20">
+            <ul class="flex flex-col gap-4">
                 <?php foreach ($fila[$situacao] as $pedido): ?>
-                    <li class="py-4 border-b border-[#0f1e3d]/20 flex flex-col gap-3">
+                    <li class="bg-[#e8dcc0] px-6 py-5 flex flex-col gap-3">
                         <div class="flex justify-between gap-6">
                             <div>
                                 <p class="titulo text-lg font-bold">
@@ -77,7 +84,7 @@ $botao = 'rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 c
                                 <form method="post" action="/admin/pedido/avancar">
                                     <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
                                     <input type="hidden" name="venda_id" value="<?= escapar($pedido['id']) ?>">
-                                    <button type="submit" class="<?= $botao ?>">
+                                    <button type="submit" class="botao-contorno">
                                         <?= $situacao === 'pago' ? 'Separar' : 'Marcar como entregue' ?>
                                     </button>
                                 </form>
@@ -87,9 +94,9 @@ $botao = 'rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 c
                                     <input type="hidden" name="venda_id" value="<?= escapar($pedido['id']) ?>">
                                     <label class="flex flex-col gap-1">
                                         <span class="italic text-xs text-[#0f1e3d]/55">Código de rastreio</span>
-                                        <input type="text" name="rastreio" required maxlength="50" class="<?= $campo ?>">
+                                        <input type="text" name="rastreio" required maxlength="50" class="campo">
                                     </label>
-                                    <button type="submit" class="<?= $botao ?>">Enviar</button>
+                                    <button type="submit" class="botao-contorno">Enviar</button>
                                 </form>
                             <?php endif; ?>
 

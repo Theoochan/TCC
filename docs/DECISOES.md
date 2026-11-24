@@ -2427,6 +2427,12 @@ tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
     avisa e mostra o total só dos itens; o botão "Fechar pedido" continua, e quem recusa é o
     `Venda::abrirCheckout()`. O resumo vem do modelo: `CarrinhoItem::resumo()` na sacola e
     `Venda::resumo()` na tela do pedido.
+13. **Indicadores no topo do painel** — vendido, pedidos, ticket médio, variantes com
+    estoque baixo e pedidos a separar. Os quatro primeiros são somados das linhas que os
+    relatórios já trazem (`Relatorio::indicadores()`), sem consulta nova; "a separar" vem
+    de um `COUNT` próprio (`Venda::contarASeparar()`), porque os relatórios não olham a
+    fila, e leva à fila. A fila ganha contadores por etapa, e a lista de produtos do painel,
+    a miniatura pela mesma regra do card da loja.
 
 **Alternativas descartadas:**
 
@@ -2452,6 +2458,10 @@ tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
   acompanha o filtro.
 - *Capa de ponta a ponta da tela.* Exige sair da largura do conteúdo com um truque de CSS
   que, no Windows, cria rolagem lateral.
+- *Gráficos de biblioteca no painel (Chart.js).* É JavaScript, cortado no item 3; a barra
+  de "Vendas por tamanho" é um `<div>` com a largura do percentual.
+- *A fila em quatro colunas lado a lado.* Em cerca de 280 px por coluna, o campo de
+  rastreio não cabe.
 - *Na sacola, só a frase "o frete é calculado no fechamento".* Escondia do cliente um valor
   que o sistema já sabe calcular — a sacola exige login, e o CEP está no cadastro —, e o CEP
   fora da área só aparecia no clique de fechar.

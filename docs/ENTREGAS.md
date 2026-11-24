@@ -269,7 +269,9 @@ nada de selo de desconto, novidade, drop, cupom ou newsletter.
 - [x] **Camada 3 — Compra:** sacola e checkout em duas colunas, com o resumo vindo do
   modelo (`CarrinhoItem::resumo()`, `Venda::resumo()`); o frete já aparece na sacola (D-50);
   meus pedidos com a situação em rótulo
-- [ ] **Camada 4 — Painel:** relatórios, fila de pedidos e cadastros
+- [x] **Camada 4 — Painel:** indicadores no topo do painel e barra em "Vendas por tamanho";
+  contadores e cartões na fila; miniatura na lista de produtos; seções em caixas areia e
+  classes da casa em todas as telas do painel (D-50)
 - [ ] **Camada 5 — Conta:** entrar, cadastro, termos, 403 e 404
 - [x] Estados vazios: sacola vazia, busca sem resultado, nenhum pedido (feitos nas
   entregas de cada tela)

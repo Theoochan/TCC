@@ -57,28 +57,31 @@ if ($produto !== null) {
 require __DIR__ . '/../../../incluir/topo.php';
 require __DIR__ . '/../../../incluir/menu-painel.php';
 
-$campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]';
+//Cada seção da tela numa caixa areia, como o resumo da sacola (D-50)
+$caixa = 'bg-[#e8dcc0] px-6 py-6 mb-10';
 ?>
 
 <h1 class="titulo text-4xl md:text-5xl font-black mb-8"><?= escapar($titulo) ?></h1>
 
 <?php if (count($erros) > 0): ?>
-    <p class="bg-[#e8dcc0] border-l-[3px] border-[#a63a2a] px-4 py-3 mb-6"><?= escapar(implode(' ', $erros)) ?></p>
+    <p class="aviso mb-6"><?= escapar(implode(' ', $erros)) ?></p>
 <?php endif; ?>
 
 <!-- ── Dados do produto ─────────────────────────────────────────── -->
 <form method="post" action="/admin/produto<?= $produto !== null ? '?id=' . escapar($id) : '' ?>"
-      class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 mb-14">
+      class="<?= $caixa ?> grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
     <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
+
+    <h2 class="titulo text-2xl font-bold md:col-span-2">Dados do produto</h2>
 
     <label class="flex flex-col gap-1 md:col-span-2">
         <span class="italic text-xs text-[#0f1e3d]/55">Nome</span>
-        <input type="text" name="nome" required value="<?= escapar($form['nome'] ?? '') ?>" class="<?= $campo ?>">
+        <input type="text" name="nome" required value="<?= escapar($form['nome'] ?? '') ?>" class="campo">
     </label>
 
     <label class="flex flex-col gap-1">
         <span class="italic text-xs text-[#0f1e3d]/55">Categoria</span>
-        <select name="categoria_id" required class="<?= $campo ?>">
+        <select name="categoria_id" required class="campo">
             <option value="">Escolha</option>
             <?php foreach ($categorias as $categoria): ?>
                 <option value="<?= escapar($categoria['id']) ?>"
@@ -92,12 +95,12 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
     <label class="flex flex-col gap-1">
         <span class="italic text-xs text-[#0f1e3d]/55">Preço</span>
         <input type="text" name="valor" required inputmode="decimal" placeholder="189,90"
-               value="<?= escapar($form['valor'] ?? '') ?>" class="<?= $campo ?>">
+               value="<?= escapar($form['valor'] ?? '') ?>" class="campo">
     </label>
 
     <label class="flex flex-col gap-1">
         <span class="italic text-xs text-[#0f1e3d]/55">Modelagem (opcional)</span>
-        <select name="modelagem" class="<?= $campo ?>">
+        <select name="modelagem" class="campo">
             <option value="">—</option>
             <?php foreach (Produto::modelagens() as $modelagem): ?>
                 <option value="<?= escapar($modelagem) ?>" <?= ($form['modelagem'] ?? '') === $modelagem ? 'selected' : '' ?>>
@@ -109,26 +112,26 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
 
     <label class="flex flex-col gap-1 md:col-span-2">
         <span class="italic text-xs text-[#0f1e3d]/55">Descrição</span>
-        <textarea name="descricao" required rows="3" class="<?= $campo ?>"><?= escapar($form['descricao'] ?? '') ?></textarea>
+        <textarea name="descricao" required rows="3" class="campo"><?= escapar($form['descricao'] ?? '') ?></textarea>
     </label>
 
     <label class="flex flex-col gap-1">
         <span class="italic text-xs text-[#0f1e3d]/55">Composição (opcional)</span>
-        <textarea name="composicao" rows="2" class="<?= $campo ?>"><?= escapar($form['composicao'] ?? '') ?></textarea>
+        <textarea name="composicao" rows="2" class="campo"><?= escapar($form['composicao'] ?? '') ?></textarea>
     </label>
 
     <label class="flex flex-col gap-1">
         <span class="italic text-xs text-[#0f1e3d]/55">Cuidados (opcional)</span>
-        <textarea name="cuidados" rows="2" class="<?= $campo ?>"><?= escapar($form['cuidados'] ?? '') ?></textarea>
+        <textarea name="cuidados" rows="2" class="campo"><?= escapar($form['cuidados'] ?? '') ?></textarea>
     </label>
 
     <label class="flex flex-col gap-1 md:col-span-2">
         <span class="italic text-xs text-[#0f1e3d]/55">Envio e devolução (opcional)</span>
-        <textarea name="envio_devolucao" rows="2" class="<?= $campo ?>"><?= escapar($form['envio_devolucao'] ?? '') ?></textarea>
+        <textarea name="envio_devolucao" rows="2" class="campo"><?= escapar($form['envio_devolucao'] ?? '') ?></textarea>
     </label>
 
     <div class="md:col-span-2 flex gap-5 items-center">
-        <button type="submit" class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-6 py-3 cursor-pointer hover:bg-[#a63a2a]">
+        <button type="submit" class="botao">
             <?= $produto !== null ? 'Salvar' : 'Criar produto' ?>
         </button>
         <a href="/admin/produtos" class="italic underline underline-offset-4">cancelar</a>
@@ -138,8 +141,8 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
 <?php if ($produto !== null): ?>
 
     <!-- ── Variantes ────────────────────────────────────────────────── -->
-    <section class="mb-14">
-        <h2 class="titulo text-3xl font-bold mb-6">Variantes</h2>
+    <section class="<?= $caixa ?>">
+        <h2 class="titulo text-2xl font-bold mb-6">Variantes</h2>
 
         <?php if (count($variantes) === 0): ?>
             <p class="italic text-[#0f1e3d]/65 mb-6">Nenhuma variante ainda. Sem variante ativa, o produto não aparece na loja.</p>
@@ -152,7 +155,8 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
                             <span class="rotulo text-xs text-[#0f1e3d]/55 ml-2"><?= escapar($variante['sku']) ?></span>
                         </span>
                         <span class="flex gap-5 items-center">
-                            <span class="text-sm">estoque <?= escapar($variante['qtd_estoque']) ?></span>
+                            <!-- Largura fixa: os números de estoque ficam alinhados em coluna -->
+                            <span class="text-sm w-24 text-right">estoque <?= escapar($variante['qtd_estoque']) ?></span>
 
                             <form method="post" action="/admin/variante/situacao">
                                 <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
@@ -182,7 +186,7 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
 
             <label class="flex flex-col gap-1">
                 <span class="italic text-xs text-[#0f1e3d]/55">Cor</span>
-                <select name="cor_id" required class="<?= $campo ?>">
+                <select name="cor_id" required class="campo">
                     <option value="">Escolha</option>
                     <?php foreach ($cores as $cor): ?>
                         <option value="<?= escapar($cor['id']) ?>"><?= escapar($cor['nome']) ?></option>
@@ -191,7 +195,7 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
             </label>
             <label class="flex flex-col gap-1">
                 <span class="italic text-xs text-[#0f1e3d]/55">Tamanho</span>
-                <select name="tamanho" required class="<?= $campo ?>">
+                <select name="tamanho" required class="campo">
                     <option value="">—</option>
                     <?php foreach (VarianteProduto::tamanhos() as $tamanho): ?>
                         <option value="<?= escapar($tamanho) ?>"><?= escapar($tamanho) ?></option>
@@ -200,9 +204,9 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
             </label>
             <label class="flex flex-col gap-1">
                 <span class="italic text-xs text-[#0f1e3d]/55">SKU</span>
-                <input type="text" name="sku" required placeholder="WNR-XXX-M-NV" class="<?= $campo ?> placeholder:text-[#0f1e3d]/30">
+                <input type="text" name="sku" required placeholder="WNR-XXX-M-NV" class="campo placeholder:text-[#0f1e3d]/30">
             </label>
-            <button type="submit" class="rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 cursor-pointer hover:bg-[#0f1e3d] hover:text-[#f4ecd8]">
+            <button type="submit" class="botao-contorno">
                 Incluir variante
             </button>
         </form>
@@ -210,8 +214,8 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
 
     <!-- ── Entrada de estoque (RF016): vários tamanhos num envio ────── -->
     <?php if (count($variantes) > 0): ?>
-        <section class="mb-14">
-            <h2 class="titulo text-3xl font-bold mb-2">Entrada de estoque</h2>
+        <section class="<?= $caixa ?>">
+            <h2 class="titulo text-2xl font-bold mb-2">Entrada de estoque</h2>
             <p class="italic text-sm text-[#0f1e3d]/65 mb-6">Preencha só os tamanhos que entraram. No ajuste, a quantidade pode ser negativa.</p>
 
             <form method="post" action="/admin/estoque" class="flex flex-col gap-6">
@@ -225,7 +229,7 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
                             <span class="italic text-xs text-[#0f1e3d]/55">
                                 <?= escapar($variante['cor_nome']) ?> · <?= escapar($variante['tamanho']) ?> (tem <?= escapar($variante['qtd_estoque']) ?>)
                             </span>
-                            <input type="number" name="quantidade[<?= escapar($variante['id']) ?>]" class="<?= $campo ?>">
+                            <input type="number" name="quantidade[<?= escapar($variante['id']) ?>]" class="campo">
                         </label>
                     <?php endforeach; ?>
                 </div>
@@ -233,7 +237,7 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
                 <div class="flex flex-wrap gap-4 items-end">
                     <label class="flex flex-col gap-1">
                         <span class="italic text-xs text-[#0f1e3d]/55">Motivo</span>
-                        <select name="motivo" required class="<?= $campo ?>">
+                        <select name="motivo" required class="campo">
                             <option value="compra">compra</option>
                             <option value="devolucao">devolução</option>
                             <option value="ajuste">ajuste</option>
@@ -241,9 +245,9 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
                     </label>
                     <label class="flex flex-col gap-1 flex-1">
                         <span class="italic text-xs text-[#0f1e3d]/55">Observação (opcional)</span>
-                        <input type="text" name="observacao" maxlength="255" class="<?= $campo ?>">
+                        <input type="text" name="observacao" maxlength="255" class="campo">
                     </label>
-                    <button type="submit" class="rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 cursor-pointer hover:bg-[#0f1e3d] hover:text-[#f4ecd8]">
+                    <button type="submit" class="botao-contorno">
                         Registrar entrada
                     </button>
                 </div>
@@ -252,8 +256,8 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
     <?php endif; ?>
 
     <!-- ── Fotos, por cor (D-33, D-40) ──────────────────────────────── -->
-    <section class="mb-14">
-        <h2 class="titulo text-3xl font-bold mb-6">Fotos</h2>
+    <section class="<?= $caixa ?>">
+        <h2 class="titulo text-2xl font-bold mb-6">Fotos</h2>
 
         <?php if (count($coresDoProduto) === 0): ?>
             <p class="italic text-[#0f1e3d]/65">Inclua uma variante primeiro: as fotos pertencem ao produto numa cor.</p>
@@ -285,17 +289,24 @@ $campo = 'py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus
 
                 <label class="flex flex-col gap-1">
                     <span class="italic text-xs text-[#0f1e3d]/55">Cor</span>
-                    <select name="cor_id" required class="<?= $campo ?>">
+                    <select name="cor_id" required class="campo">
                         <?php foreach ($coresDoProduto as $cor): ?>
                             <option value="<?= escapar($cor['id']) ?>"><?= escapar($cor['nome']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <label class="flex flex-col gap-1">
+                <!-- max-w-full e w-full: o campo de arquivo não passa da largura da tela no celular -->
+                <label class="flex flex-col gap-1 max-w-full">
                     <span class="italic text-xs text-[#0f1e3d]/55">Foto JPG ou PNG, até <?= escapar(IMAGEM_MAX_MB) ?> MB</span>
-                    <input type="file" name="foto" required accept="image/jpeg,image/png" class="py-2">
+                    <!-- file: estiliza o botão "Escolher arquivo" que o próprio navegador
+                         desenha. Classe da casa não funciona dentro do modificador, por
+                         isso os estilos do .botao-contorno estão repetidos aqui. -->
+                    <input type="file" name="foto" required accept="image/jpeg,image/png"
+                           class="w-full py-2 text-sm file:mr-4 file:px-4 file:py-2 file:border file:border-[#0f1e3d] file:bg-transparent
+                                  file:font-['Oswald'] file:uppercase file:tracking-[0.16em] file:cursor-pointer
+                                  hover:file:bg-[#0f1e3d] hover:file:text-[#f4ecd8]">
                 </label>
-                <button type="submit" class="rotulo uppercase tracking-[0.16em] border border-[#0f1e3d] px-5 py-2 cursor-pointer hover:bg-[#0f1e3d] hover:text-[#f4ecd8]">
+                <button type="submit" class="botao-contorno">
                     Enviar foto
                 </button>
             </form>

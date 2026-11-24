@@ -37,25 +37,25 @@ require __DIR__ . '/../../../incluir/menu-painel.php';
 <h1 class="titulo text-4xl md:text-5xl font-black mb-8">Categorias</h1>
 
 <?php if (count($erros) > 0): ?>
-    <p class="bg-[#e8dcc0] border-l-[3px] border-[#a63a2a] px-4 py-3 mb-6"><?= escapar(implode(' ', $erros)) ?></p>
+    <p class="aviso mb-6"><?= escapar(implode(' ', $erros)) ?></p>
 <?php endif; ?>
 
 <form method="post" action="/admin/categorias<?= $form['id'] !== '' ? '?id=' . escapar($form['id']) : '' ?>"
-      class="flex flex-col md:flex-row gap-4 md:items-end mb-10">
+      class="bg-[#e8dcc0] px-6 py-6 flex flex-col md:flex-row gap-4 md:items-end mb-10">
     <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
     <input type="hidden" name="id" value="<?= escapar($form['id']) ?>">
 
     <label class="flex flex-col gap-1 flex-1">
         <span class="italic text-xs text-[#0f1e3d]/55">Nome</span>
         <input type="text" name="nome" required value="<?= escapar($form['nome']) ?>"
-               class="py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+               class="campo">
     </label>
     <label class="flex flex-col gap-1 flex-[2]">
         <span class="italic text-xs text-[#0f1e3d]/55">Descrição (opcional)</span>
         <input type="text" name="descricao" value="<?= escapar($form['descricao']) ?>"
-               class="py-2 bg-transparent border-b border-[#0f1e3d] focus:outline-none focus:border-[#a63a2a]">
+               class="campo">
     </label>
-    <button type="submit" class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-5 py-3 cursor-pointer hover:bg-[#a63a2a]">
+    <button type="submit" class="botao">
         <?= $form['id'] !== '' ? 'Salvar' : 'Incluir' ?>
     </button>
     <?php if ($form['id'] !== ''): ?>

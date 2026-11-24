@@ -158,6 +158,8 @@ class Produto{
     //Todos os produtos, para o painel — inclusive os que não estão à venda —, com
     //a categoria e quantas variantes ativas cada um tem.
     public static function listarAdmin(){
+        //A miniatura segue a regra do card da loja (sqlCorDoCard, sem filtro: 0).
+        //Produto sem variante ativa não tem cor à venda, e vem sem foto.
         $sql =
             'SELECT
                 p.id,
@@ -165,12 +167,20 @@ class Produto{
                 p.valor,
                 c.nome AS categoria_nome,
                 (SELECT COUNT(*) FROM variante_produto v
-                 WHERE v.produto_id = p.id AND v.situacao = \'ativo\') AS variantes_ativas
+                 WHERE v.produto_id = p.id AND v.situacao = \'ativo\') AS variantes_ativas,
+                i.arquivo
             FROM produto p
             JOIN categoria c ON c.id = p.categoria_id
+            LEFT JOIN imagem_produto i
+                ON i.produto_id = p.id
+                AND i.cor_id = ' . Produto::sqlCorDoCard() . '
+                AND i.ordem = 1
             ORDER BY p.nome';
 
-        return conexao()->query($sql)->fetchAll();
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([0]);
+
+        return $consulta->fetchAll();
     }
 
 

@@ -1,6 +1,7 @@
 <?php
 
 $titulo = 'Acesso negado';
+$estreita = true; //Tela de formulário ou de texto: largura estreita (D-50)
 
 require __DIR__ . '/../../incluir/topo.php';
 ?>

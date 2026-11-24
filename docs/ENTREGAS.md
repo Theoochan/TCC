@@ -71,7 +71,8 @@ funcionando.
 - [x] Galeria com foto principal e miniaturas, por recarga, que salta para a cor selecionada,
   e imagem genérica quando não há foto (D-33, D-42)
 - [x] Produtos da mesma categoria no rodapé da página de produto, reaproveitando
-  `Produto::listar()` — a lista inclui o próprio produto; excluí-lo está na fase 3 (D-10)
+  `Produto::listar()` — a lista inclui o próprio produto; excluí-lo está na fase 3 (D-10).
+  *Antecipado na camada 2 da E9 (D-50).*
 - [x] Busca por texto (nome, descrição, modelagem) e filtro por cor, combináveis com o de
   categoria na mesma vitrine (D-41)
 - [x] Layout e tokens da marca (navy, creme, areia, tijolo; Cinzel, Oswald, Libre Caslon,
@@ -248,31 +249,33 @@ reais.
 
 ---
 
-## E9 — Acabamento visual · M ⬜
+## E9 — Acabamento visual · M 🔄
 
 | | |
 |---|---|
-| **Fecha pendências** | DS-01 |
+| **Fecha pendências** | DS-01 (fechada pelo D-50, sem editar os `.dc.html`) |
 
-- [ ] Aplicar as correções de DS-01 nas telas de design antes de traduzi-las
-- [ ] Traduzir as quatro telas para as páginas de `publico/paginas/`: homepage, produto,
-  checkout, sobre
-- [ ] Responsividade
-- [ ] Estados vazios: sacola vazia, busca sem resultado, nenhum pedido
+Em **cinco camadas** (D-50), uma área do sistema por vez. Em cada uma, o desenho de
+`docs/design/` é comparado com o que o sistema entrega, e fica só o que existe de fato —
+nada de selo de desconto, novidade, drop, cupom ou newsletter.
 
-**Camada de JavaScript (Alpine.js, NF001 e D-32).** Até aqui tudo funciona por recarga, e
-a loja inteira funciona sem JavaScript — propriedade a preservar. O Alpine entra **por
-cima** do que já existe, sem substituir nenhuma página:
+- [x] **Camada 1 — Base:** topo em três colunas com o emblema W, que no celular quebra linha
+  em vez de sair da tela; rodapé com as categorias; largura por tipo de tela; classes da
+  casa `.botao`, `.botao-contorno`, `.campo` e `.aviso`
+- [x] **Camada 2 — Loja:** home com capa, faixa e manifesto só na vitrine inicial, e grade
+  com foto; página de produto com parcelas, blocos que abrem e "Mais em" sem o próprio
+  produto; o card num arquivo só (`incluir/card-produto.php`), com a foto da cor filtrada
+  (`Produto::sqlCorDoCard()`); as fotos novas no lugar das provisórias (D-50)
+- [ ] **Camada 3 — Compra:** sacola e checkout em duas colunas, meus pedidos
+- [ ] **Camada 4 — Painel:** relatórios, fila de pedidos e cadastros
+- [ ] **Camada 5 — Conta:** entrar, cadastro, termos, 403 e 404
+- [x] Estados vazios: sacola vazia, busca sem resultado, nenhum pedido (feitos nas
+  entregas de cada tela)
 
-- [ ] Troca de cor na página de produto, sem recarga (hoje recarrega — E2)
-- [ ] Cronômetro que corre na tela do pedido (hoje mostra o horário fixo — D-47)
-- [ ] Galeria como carrossel, com as setas e o zoom do desenho (hoje é foto principal mais
-  miniaturas, por recarga — D-42)
-- [ ] **Entrar em janela sobre a página atual**, em vez de navegar para `/entrar`. A página
-  continua existindo como destino e como alternativa sem JavaScript; a janela é a camada
-  de cima. Sem Alpine isso exigiria a marcação da janela no `topo.php`, campo escondido
-  com a página de origem e o erro viajando pela sessão — mais código que a própria tela,
-  e descartável quando o Alpine chegasse
+**Sem JavaScript (D-50).** A camada de Alpine.js prevista aqui foi cortada, e a página
+Sobre também. A loja continua funcionando inteira por recarga: troca de cor recarrega
+(E2), a reserva mostra o horário fixo (D-47), a galeria é foto principal mais miniaturas
+(D-42) e o login tem página própria.
 
 **Demonstra:** a loja parece a Wonner, não HTML sem estilo.
 

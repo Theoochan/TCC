@@ -4,6 +4,7 @@
 //Alterar e remover são formulários para /sacola/alterar e /sacola/remover.
 
 $titulo = 'Sacola';
+$estreita = true; //Estreita até a camada 3 da E9 redesenhar a tela (D-50)
 
 $itens = CarrinhoItem::listar($_SESSION['usuario_id']);
 $total = CarrinhoItem::total($itens);

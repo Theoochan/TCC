@@ -3,6 +3,7 @@
 //Meus pedidos (RF011, D-11): lista com a situação, sem tela de detalhe.
 
 $titulo = 'Meus pedidos';
+$estreita = true; //Estreita até a camada 3 da E9 redesenhar a tela (D-50)
 
 //D-47: sem isto, pedido com reserva vencida apareceria como "aguardando"
 Venda::expirarVencidas();

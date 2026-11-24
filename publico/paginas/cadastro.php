@@ -4,6 +4,7 @@
 //Toda a validação está em Usuario::cadastrar() (D-43).
 
 $titulo = 'Criar conta';
+$estreita = true; //Tela de formulário ou de texto: largura estreita (D-50)
 $erros  = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

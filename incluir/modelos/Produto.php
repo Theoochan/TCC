@@ -1,26 +1,43 @@
 <?php
 
 class Produto{
+
+    //A vitrine. Cada produto vem com a foto do card: a principal (ordem 1) da cor
+    //que sqlCorDoCard() escolhe — o mesmo LEFT JOIN da sacola e dos pedidos.
+    //Sem foto, arquivo e cor_id vêm NULL, e o urlImagem() usa a imagem de reserva.
     public static function listar($filtros = []){
-        $sql ='SELECT id, nome, valor FROM produto';
+        $sql =
+            'SELECT
+                p.id,
+                p.nome,
+                p.valor,
+                i.arquivo,
+                i.cor_id
+            FROM produto p
+            LEFT JOIN imagem_produto i
+                ON i.produto_id = p.id
+                AND i.cor_id = ' . Produto::sqlCorDoCard() . '
+                AND i.ordem = 1';
+
+        //O ? do sqlCorDoCard() vem antes do WHERE, então o valor dele vai primeiro
+        $valores = [$filtros['cor'] ?? 0];
 
         //Só aparece na loja o produto com pelo menos uma variante ativa (D-48)
-        $condicoes = ['id IN (SELECT produto_id FROM variante_produto WHERE situacao = \'ativo\')'];
-        $valores = [];
+        $condicoes = ['p.id IN (SELECT produto_id FROM variante_produto WHERE situacao = \'ativo\')'];
 
         if (isset($filtros['categoria'])){
-            $condicoes[] = 'categoria_id = ?';
+            $condicoes[] = 'p.categoria_id = ?';
             $valores[] = $filtros['categoria'];
         }
 
         //A cor também precisa ter variante ativa, não basta a combinação existir
         if (isset($filtros['cor'])){
-            $condicoes[] = 'id IN (SELECT produto_id FROM variante_produto WHERE cor_id = ? AND situacao = \'ativo\')';
+            $condicoes[] = 'p.id IN (SELECT produto_id FROM variante_produto WHERE cor_id = ? AND situacao = \'ativo\')';
             $valores[] = $filtros['cor'];
         }
 
         if (isset($filtros['busca'])){
-            $condicoes[] = '(nome LIKE ? OR descricao LIKE ? OR modelagem LIKE ?)';
+            $condicoes[] = '(p.nome LIKE ? OR p.descricao LIKE ? OR p.modelagem LIKE ?)';
             $termo = '%' . $filtros['busca'] . '%';
             $valores[] = $termo;
             $valores[] = $termo;
@@ -30,7 +47,7 @@ class Produto{
         //Sempre há ao menos a condição da variante ativa
         $sql .= ' WHERE ' . implode(' AND ', $condicoes);
 
-        $sql .= ' ORDER BY nome';
+        $sql .= ' ORDER BY p.nome';
 
         $consulta = conexao()->prepare($sql);
         $consulta->execute($valores);
@@ -91,6 +108,44 @@ class Produto{
 
         return $consulta->fetchAll();
 
+    }
+
+
+    //Qual cor representa o produto no card — a regra fica aqui, num lugar só (D-50).
+    //Uma cor à venda (D-48), com o mesmo critério do coresDisponiveis(): a filtrada
+    //primeiro, senão a primeira em ordem alfabética, que é a que a página do produto
+    //abre. "c.id = ? DESC": a comparação vale 1 ou 0, e o DESC põe o 1 antes.
+    //Tem um ?: o id da cor filtrada (ou 0) vem PRIMEIRO no execute().
+    //Quem usa precisa chamar o produto de "p".
+    public static function sqlCorDoCard(){
+        return
+            '(SELECT c.id
+            FROM produto_cor pc
+            JOIN cor c ON c.id = pc.cor_id
+            WHERE pc.produto_id = p.id
+            AND EXISTS (
+                SELECT 1 FROM variante_produto v
+                WHERE v.produto_id = pc.produto_id
+                AND v.cor_id = pc.cor_id
+                AND v.situacao = \'ativo\'
+            )
+            ORDER BY c.id = ? DESC, c.nome
+            LIMIT 1)';
+    }
+
+
+    //Outros produtos da mesma categoria, para o fim da página do produto: até
+    //quatro, sem o próprio produto (antecipado da fase 3 pelo D-50).
+    public static function relacionados($produto){
+        $relacionados = [];
+
+        foreach (Produto::listar(['categoria' => $produto['categoria_id']]) as $item) {
+            if ($item['id'] != $produto['id'] && count($relacionados) < 4) {
+                $relacionados[] = $item;
+            }
+        }
+
+        return $relacionados;
     }
 
 

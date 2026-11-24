@@ -4,6 +4,7 @@
 //o horário até quando as peças estão reservadas, e a simulação do pagamento (D-46).
 
 $titulo = 'Seu pedido';
+$estreita = true; //Estreita até a camada 3 da E9 redesenhar a tela (D-50)
 
 $venda = Venda::pendente($_SESSION['usuario_id']);
 if ($venda === null) {

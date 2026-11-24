@@ -27,7 +27,7 @@ fotografia, os outros são mantidos.
 | E6 Meus pedidos | ✅ |
 | E7 Painel: cadastros e estoque | ✅ — com o escopo reduzido do D-48 |
 | E8 Painel: pedidos e relatórios | ✅ — feita em 23/11, depois deste retrato (D-49) |
-| E9 Acabamento visual | ⬜ |
+| E9 Acabamento visual | 🔄 — em cinco camadas (D-50); 1 (base) e 2 (loja) feitas em 23/11 |
 | E10 Documento e diagramas | 🔄 — com o Igor |
 
 - **Último commit:** `fc07d78` "transferindo de maquina", que levou a E7 inteira, os
@@ -36,7 +36,7 @@ fotografia, os outros são mantidos.
   `carrossel-home.html`. Essa pasta não foi discutida nesta conversa: as fotos em
   `publico/uploads/` continuam sendo as `.jpg` provisórias. Ligar as fotos novas à loja é
   trabalho a decidir.
-- **Decisões registradas:** 49 (D-01 a D-49).
+- **Decisões registradas:** 50 (D-01 a D-50).
 - **Árvore Git:** limpa no momento do commit.
 
 ### O que falta, por ordem de importância para a banca
@@ -213,7 +213,7 @@ estáticos, devolvendo arrays. A operação mora na classe sobre a qual a pergun
 
 ---
 
-## 4. As decisões desta fase (D-34 a D-49)
+## 4. As decisões desta fase (D-34 a D-50)
 
 | | Em uma linha |
 |---|---|
@@ -233,6 +233,7 @@ estáticos, devolvendo arrays. A operação mora na classe sobre a qual a pergun
 | D-47 | Comportamento do checkout (as letras a–k da discussão da E5) |
 | D-48 | Painel enxuto (sem frete, usuários, pesquisa, reordenar fotos) e só fica na loja o que tem variante ativa |
 | D-49 | Fila de expedição; cancelamento repõe o estoque sozinho, devolução não; `devolvido` e `estornado` fora dos relatórios; classe `Relatorio` |
+| D-50 | E9 em cinco camadas, só com o que o sistema entrega; sem Alpine, sem Sobre, sem Tailwind CLI; classes da casa e largura por tela |
 
 **Revisões sem revogação:** o D-09 (duas tabelas de itens) foi reexaminado em 19/10 diante
 da proposta de unificar carrinho e venda com estado reversível, e **mantido**; ganhou a

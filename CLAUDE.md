@@ -53,7 +53,7 @@ escolha entre o correto e o simples, apresente as duas e deixe ele decidir.
 
 Antes de sugerir qualquer coisa, leia:
 
-- `docs/DECISOES.md` — 49 decisões, com as alternativas descartadas
+- `docs/DECISOES.md` — 50 decisões, com as alternativas descartadas
 - `docs/PENDENCIAS.md` — o que ainda falta decidir
 - `docs/ENTREGAS.md` — as onze entregas até o MVP, e o que verificar em cada
 - `docs/TCC.md` — o documento acadêmico e a especificação do modelo
@@ -108,7 +108,7 @@ atualizado. O que o avaliador pergunta é por que não foi do outro jeito.
       protegido.php / protegido-admin.php   exigem login e papel
     server.php   roteador do servidor embutido (só desenvolvimento)
 
-MySQL 8. Tailwind pelo CDN (vira CSS gerado pelo Tailwind CLI na E9). Sem
+MySQL 8. Tailwind pelo CDN (fica assim, D-50), e nenhum JavaScript na loja. Sem
 Composer, sem Node, sem Apache em desenvolvimento
 (`php -S localhost:8000 -t publico server.php`).
 

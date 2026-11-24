@@ -424,7 +424,8 @@ riscado** se representar retrabalho significativo:
   provedor (D-18).
 - Produtos da mesma categoria **sem o próprio produto** e limitados a quatro — na E2 a
   página de produto reaproveita `Produto::listar()`, que traz a categoria inteira, para não
-  criar um método exclusivo de uma tela *(acrescentado em 2026-10-05)*.
+  criar um método exclusivo de uma tela *(acrescentado em 2026-10-05)*. *Antecipado para
+  o MVP pelo D-50, na camada 2 da E9.*
 
 **Alternativas descartadas:**
 
@@ -1244,6 +1245,8 @@ liberada, na mesma transação em que o novo pedido é criado e reserva.
 
 ## D-32 — Tailwind sem DaisyUI, e sem Node
 **Pendência:** — (decisão de projeto) · **Data:** 2026-08-17
+> ⚠️ **Revista por D-50:** o item 2 não se cumpre — o Tailwind fica pelo CDN, sem o CLI — e
+> o Alpine.js sai do MVP.
 
 **Contexto:** o NF001 previa Tailwind CSS, DaisyUI e Alpine.js. Com a saída do Laravel
 (D-30), era preciso decidir como o Tailwind entra num projeto sem Node — e reavaliar o
@@ -2368,6 +2371,93 @@ por outra —, enquanto o cancelamento do D-18 é de uma compra paga.
 - "Pagamentos Recebidos" agrupa o mês pelo texto `2026-11` (`DATE_FORMAT`), que com o ano na
   frente também ordena certo.
 - A seção 4.4 (`DOC-04`) sai de `incluir/modelos/Relatorio.php`.
+
+---
+
+## D-50 — Acabamento em camadas, sem JavaScript, e só o que o sistema entrega
+**Pendência:** DS-01 · **Data:** 2026-11-23 · **Revê:** D-32 (item 2), NF001 ·
+**Altera:** `ENTREGAS.md` E9
+
+**Contexto:** a E9 previa traduzir as quatro telas desenhadas (homepage, produto, checkout e
+sobre), aplicando antes as correções do DS-01; uma camada de Alpine.js (troca de cor sem
+recarga, cronômetro, carrossel, entrar em janela); e trocar o Tailwind do CDN pelo
+executável do Tailwind CLI (D-32). A oito dias da banca, com cerca de duas horas semanais
+de código — o mesmo motivo do D-46 e do D-48 —, não cabia tudo. Os desenhos, além disso,
+são anteriores aos cortes de escopo: mostram drop com contagem regressiva, frete grátis,
+cupom, selos de desconto e de novidade, newsletter e PT/EN, recursos que o sistema não
+tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
+
+**Decisão:**
+
+1. **Acabamento em cinco camadas**, uma área do sistema por vez: base, loja, compra,
+   painel e conta. Em cada uma, o desenho é comparado com o que o sistema entrega, e fica
+   só o que existe de fato.
+2. **Nada do desenho que prometa recurso inexistente:** sem faixa de anúncio, selo de
+   desconto ou de novidade, contagem de drop, cupom, favoritos, newsletter, PT/EN, Drops,
+   Lookbook e Sobre no menu, coluna Ajuda, redes sociais e CNPJ fictício. A frase da marca
+   perde o "Drop a drop.".
+3. **Alpine.js sai do MVP**: a loja continua funcionando inteira por recarga. Os quatro
+   usos previstos ficam como estão — troca de cor por recarga (E2), horário fixo da reserva
+   (D-47), galeria com miniaturas (D-42) e entrar em página própria.
+4. **A página Sobre não é feita.**
+5. **O DS-01 fecha sem editar os `.dc.html`**: a tradução, feita agora, deixa de fora o que
+   foi cortado. Os arquivos ficam como referência histórica da identidade visual.
+6. **O Tailwind continua pelo CDN.** Na banca, a rede da sala é testada antes, com o celular
+   como roteador de reserva.
+7. **Classes da casa** — `.botao`, `.botao-contorno`, `.campo` e `.aviso` —, no `<style>` do
+   `topo.php`, ao lado de `.titulo` e `.rotulo`. Definem cor, fonte e espaçamento; a página
+   acrescenta só posição e largura. Cada tela passa a usá-las quando a camada dela chega.
+8. **Largura por tipo de tela:** larga (`max-w-6xl`) por padrão, para a loja e o painel;
+   estreita (`max-w-3xl`) quando a página define `$estreita = true` antes do topo.
+9. **A foto do card de produto** é a principal (`ordem` 1) de uma cor à venda: a cor
+   filtrada na vitrine, se houver; senão, a primeira em ordem alfabética, que é a cor com
+   que a página do produto abre. O link do card abre o produto nessa cor. A regra fica em
+   `Produto::sqlCorDoCard()`, e a foto vem pelo mesmo `LEFT JOIN` da sacola e dos pedidos,
+   numa consulta só para a vitrine inteira.
+10. **"Mais em <categoria>" sem o próprio produto, até quatro** — item da fase 3 (D-10)
+    antecipado, porque o acabamento passa por essa tela e um produto sugerindo a si mesmo
+    destoa na demonstração. Custa um método curto, `Produto::relacionados()`.
+11. **Capa, faixa e manifesto só na vitrine inicial**, sem filtro nem busca. A capa é só
+    tipografia — as fotos dos banners não foram geradas — e ocupa a largura do conteúdo.
+
+**Alternativas descartadas:**
+
+- *Traduzir os desenhos inteiros, como estão.* Reproduziria recursos cortados: a banca
+  perguntaria pelo cupom que aparece na tela e não funciona.
+- *Manter o visual simples, sem traduzir os desenhos.* Considerado e recusado: um visual
+  agradável pesa na apresentação, e o painel, mostrado na demonstração da E8, estava cru.
+- *Corrigir antes os `.dc.html`, como o DS-01 previa.* Trabalho num arquivo que não é código
+  nem documento entregue, para evitar um engano que a tradução atenta já evita.
+- *Manter o Alpine para algum dos quatro usos.* Cada um traz conceito novo (diretivas,
+  estado no navegador) para uma melhoria de conforto; e a loja sem JavaScript é uma
+  propriedade defensável, não uma falta.
+- *Tailwind CLI.* Resolve o estilo sem internet, mas as fontes continuam vindo do Google; o
+  roteador do celular cobre os dois.
+- *Manter as classes do Tailwind repetidas em cada tela.* Nenhum passo novo, mas o mesmo
+  botão escrito em cerca de vinte lugares sai do padrão a cada ajuste.
+- *Favicon com o emblema.* A banca não vê.
+- *Buscar a foto do card com `ProdutoCor::galeria()` e `coresDisponiveis()`, que já
+  existem.* Respondem um produto por vez: na vitrine seriam duas consultas por card, dentro
+  do laço — o que o D-37 proíbe.
+- *Foto do card pela menor entre as fotos do produto (`MIN(arquivo)`).* Uma linha de SQL,
+  mas a cor sai da ordem do nome do arquivo: pode mostrar cor fora da loja (D-48) e não
+  acompanha o filtro.
+- *Capa de ponta a ponta da tela.* Exige sair da largura do conteúdo com um truque de CSS
+  que, no Windows, cria rolagem lateral.
+
+**Consequências:**
+
+- O NF001 foi revisto no `TCC.md`: Tailwind, sem Alpine.
+- O item 2 do D-32 (CDN trocado pelo CLI na E9) não se cumpre; a consequência "dependência
+  de internet" permanece.
+- Classe da casa é CSS comum e vale por cima do Tailwind: se a página repetir cor ou
+  espaçamento num elemento `.botao`, o da classe ganha.
+- O DS-01 sai do `PENDENCIAS.md`.
+- As fotos de produto da demonstração foram trocadas pelas novas, convertidas com o mesmo
+  tratamento do D-40 e com os mesmos nomes: o `dml.sql` não muda.
+- A condição "cor à venda" (variante ativa) passa a aparecer em três consultas — o filtro
+  do `listar()`, o `coresDisponiveis()` e o `sqlCorDoCard()`. Juntá-las num pedaço só fica
+  para depois, para não mexer agora em consulta que funciona.
 
 ---
 

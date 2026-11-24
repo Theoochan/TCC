@@ -342,8 +342,9 @@ prioridade: Importante.
 O sistema deve proporcionar interfaces estilizadas de acordo com o design da empresa,
 responsivas e intuitivas ao usuário.
 
-As tecnologias utilizadas para cumprir este requisito serão: Tailwind CSS para
-estilização e Alpine.js para reatividade.
+A tecnologia utilizada para cumprir este requisito é o Tailwind CSS, para estilização.
+O sistema funciona inteiro por recarga de página, sem JavaScript; a reatividade com
+Alpine.js, prevista na primeira versão deste requisito, foi adiada (D-50).
 
 #### 1.4.2.2 [NF002] Banco de dados
 

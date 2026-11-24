@@ -11,8 +11,8 @@ entre o `index.php` — que roteia e verifica acesso — e o topo de cada
 página, que lê a requisição e chama o modelo (D-37).
 
 O Tailwind entra pelo CDN, que compila no navegador — nada para instalar.
-Na entrega E9 isso vira um CSS gerado pelo Tailwind CLI (um executável
-avulso, sem Node), e as classes do HTML não mudam.
+Por isso a página precisa de internet para aparecer estilizada; a troca pelo
+Tailwind CLI foi descartada no D-50.
 
 ---
 
@@ -134,7 +134,7 @@ usa `prepare()` e `execute()`, nunca concatenação.
 | Arquivo | Conteúdo |
 |---|---|
 | [docs/TCC.md](docs/TCC.md) | o documento, versão corrente |
-| [docs/DECISOES.md](docs/DECISOES.md) | 49 decisões, com as alternativas descartadas |
+| [docs/DECISOES.md](docs/DECISOES.md) | 50 decisões, com as alternativas descartadas |
 | [docs/PENDENCIAS.md](docs/PENDENCIAS.md) | o que falta decidir |
 | [docs/ENTREGAS.md](docs/ENTREGAS.md) | as onze entregas até o MVP |
 | [docs/ddl.sql](docs/ddl.sql) | criação do banco |

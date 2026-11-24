@@ -26,8 +26,11 @@ if (! estaLogado()) {
 }
 
 
-//produtos de mesma categoria
-$mesmaCategoria = Produto::listar(['categoria' => $produto['categoria_id']]);
+//Outros produtos da mesma categoria, sem o próprio (D-50)
+$relacionados = Produto::relacionados($produto);
+
+//Em quantas vezes uma unidade pode ser paga (D-03), para a linha abaixo do preço
+$parcelas = Pagamento::parcelasPermitidas($produto['valor']);
 
 //carrega a cor passada pela url e suas variantes (tamanhos)
 $cor = null;
@@ -112,9 +115,14 @@ require __DIR__ . '/../../incluir/topo.php';
             <?= escapar($produto['nome']); ?>
         </h1>
 
-        <p class="rotulo text-2xl mb-6">
+        <p class="rotulo text-2xl <?= $parcelas > 1 ? 'mb-1' : 'mb-6' ?>">
             <?= escapar(dinheiro($produto['valor'])); ?>
         </p>
+        <?php if ($parcelas > 1): ?>
+            <p class="italic text-sm text-[#0f1e3d]/65 mb-6">
+                ou <?= escapar($parcelas) ?>× de <?= escapar(dinheiro($produto['valor'] / $parcelas)) ?> sem juros
+            </p>
+        <?php endif; ?>
 
         <p class="mb-8 text-[#0f1e3d]/80">
             <?= escapar($produto['descricao']); ?>
@@ -126,7 +134,7 @@ require __DIR__ . '/../../incluir/topo.php';
         <div class="mb-7">
             <!--Amostra selecionada-->
             <p class="rotulo text-xs uppercase tracking-[0.14em] mb-3">
-                Cor . <?= escapar($cor['nome']) ?>
+                Cor · <?= escapar($cor['nome']) ?>
             </p>
 
             <!--Listagem de Amostras-->
@@ -176,80 +184,67 @@ require __DIR__ . '/../../incluir/topo.php';
                 <label class="flex items-center gap-3 mb-6">
                     <span class="rotulo text-xs uppercase tracking-[0.14em]">Quantidade</span>
                     <input type="number" name="qtde" value="1" min="1" required
-                           class="w-20 py-2 bg-transparent border-b border-[#0f1e3d] text-center focus:outline-none focus:border-[#a63a2a]">
+                           class="campo w-20 text-center">
                 </label>
 
-                <button type="submit"
-                        class="rotulo uppercase tracking-[0.16em] bg-[#0f1e3d] text-[#f4ecd8] px-6 py-4 w-full cursor-pointer hover:bg-[#a63a2a]">
+                <button type="submit" class="botao w-full">
                     Adicionar à sacola
                 </button>
             <?php else: ?>
-                <a href="/entrar"
-                   class="rotulo block text-center uppercase tracking-[0.16em] border border-[#0f1e3d] px-6 py-4 hover:bg-[#0f1e3d] hover:text-[#f4ecd8]">
+                <a href="/entrar" class="botao-contorno w-full">
                     Entre para comprar
                 </a>
             <?php endif; ?>
         </form>
 
-        <!--Atributos nullable-->       
+        <!-- Atributos que podem faltar (nullable). Cada um num <details>: abre e
+             fecha no clique do <summary>, sem JavaScript; o primeiro já vem aberto. -->
         <div class="border-t border-[#0f1e3d]/20">
             <?php if($produto['composicao']!== null): ?>
-                <div class="border-b border-[#0f1e3d]/20 py-4">
-                    <h2 class="rotulo text-xs uppercase tracking-[0.14em] mb-1">
+                <details open class="border-b border-[#0f1e3d]/20 py-4">
+                    <summary class="rotulo text-xs uppercase tracking-[0.14em] cursor-pointer">
                         Composição &amp; fit
-                    </h2>
-                    <p class="text-sm text-[#0f1e3d]/80">
+                    </summary>
+                    <p class="text-sm text-[#0f1e3d]/80 mt-2">
                         <?= escapar($produto['composicao']) ?>
                         <?php if($produto['modelagem'] !== null):  ?>
                             Modelagem: <?= escapar($produto['modelagem']); ?>
                         <?php endif; ?>
                     </p>
-                </div>
+                </details>
             <?php endif; ?>
 
             <?php if($produto['cuidados']!== null): ?>
-                <div class="border-b border-[#0f1e3d]/20 py-4">
-                    <h2 class="rotulo text-xs uppercase tracking-[0.14em] mb-1">Cuidados</h2>
-                    <p class="text-sm text-[#0f1e3d]/80">
+                <details class="border-b border-[#0f1e3d]/20 py-4">
+                    <summary class="rotulo text-xs uppercase tracking-[0.14em] cursor-pointer">Cuidados</summary>
+                    <p class="text-sm text-[#0f1e3d]/80 mt-2">
                         <?= escapar($produto['cuidados']); ?>
                     </p>
-                </div>
+                </details>
             <?php endif; ?>
 
             <?php if($produto['envio_devolucao']!== null): ?>
-                <div class="border-b border-[#0f1e3d]/20 py-4">
-                    <h2 class="rotulo text-xs uppercase tracking-[0.14em] mb-1">Envio &amp; Devolução</h2>
-                    <p class="text-sm text-[#0f1e3d]/80">
+                <details class="border-b border-[#0f1e3d]/20 py-4">
+                    <summary class="rotulo text-xs uppercase tracking-[0.14em] cursor-pointer">Envio &amp; Devolução</summary>
+                    <p class="text-sm text-[#0f1e3d]/80 mt-2">
                         <?= escapar($produto['envio_devolucao']); ?>
                     </p>
-                </div>
+                </details>
             <?php endif; ?>
         </div>
     </div>
     
 </div>
 
-<?php if(count($mesmaCategoria) > 1): ?>
+<?php if (count($relacionados) > 0): ?>
     <section class="mt-20 border-t border-[#0f1e3d]/20 pt-10">
         <h2 class="titulo text-2xl md:text-3xl font-black mb-8">
             Mais em <?= escapar($produto['categoria_nome']) ?>
         </h2>
-        <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            <?php foreach($mesmaCategoria as $item):?>
-                <li>
-                    <a href="/produto?id=<?= escapar($item['id']) ?>" class="block group">
-                        <div class="aspect-[3/4] bg-[#e8dcc0] mb-3"></div>
-                        <h3 class="titulo text-lg font-bold group-hover:text-[#a63a2a]">
-                            <?= escapar($item['nome']); ?>
-                        </h3>
-                        <p class="rotulo text-sm mt-1">
-                            <?= escapar(dinheiro($item['valor'])); ?>
-                        </p>
-                    </a>
-                    
-                </li>
-                
-            <?php endforeach?>
+        <ul class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10">
+            <?php foreach ($relacionados as $produtoCard): ?>
+                <li><?php require __DIR__ . '/../../incluir/card-produto.php'; ?></li>
+            <?php endforeach; ?>
         </ul>
     </section>
 <?php endif; ?>

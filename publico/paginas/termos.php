@@ -4,6 +4,7 @@
 //em usuario.versao_termos (D-20). O texto definitivo é a pendência DOC-08.
 
 $titulo = 'Termos de uso';
+$estreita = true; //Tela de formulário ou de texto: largura estreita (D-50)
 
 require __DIR__ . '/../../incluir/topo.php';
 ?>

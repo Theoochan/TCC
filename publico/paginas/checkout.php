@@ -71,6 +71,15 @@ require __DIR__ . '/../../incluir/topo.php';
             <strong class="not-italic text-[#a63a2a]"><?= escapar(date('H:i', strtotime($venda['reserva_expira_em']))) ?></strong>.
             <a href="/sacola" class="underline underline-offset-4 ml-1">Alterar pedido</a>
         </p>
+
+        <!-- Desistir antes de pagar solta a reserva na hora (D-01, D-53). É POST, não
+             link (D-44); em tijolo e longe dos botões de pagamento, como no painel -->
+        <form method="post" action="/checkout/cancelar" class="mt-3">
+            <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
+            <button type="submit" class="italic text-sm text-[#a63a2a] underline underline-offset-4 cursor-pointer">
+                Cancelar pedido
+            </button>
+        </form>
     </aside>
 
     <div class="flex flex-col gap-12">

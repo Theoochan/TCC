@@ -709,7 +709,8 @@ Duas regras valem para todos:
 ---
 
 ## D-18 — Arrependimento e devolução: regra declarada, execução manual
-**Pendência:** RQ-10 · **Data:** 2026-08-17
+**Pendência:** RQ-10 · **Data:** 2026-08-17 · **Revisto em:** 2026-11-25 (nota ao fim) ·
+**Revista por:** D-53 (o cliente cancela o próprio pedido não pago)
 
 **Contexto:** o Código de Defesa do Consumidor (art. 49) dá ao consumidor sete dias para
 desistir de compra feita fora do estabelecimento comercial. O documento citava a LGPD como
@@ -762,6 +763,12 @@ obrigação do que é funcionalidade.
   (pendência DS-01).
 - Cancelar pedido pago sem estorno correspondente é inconsistência a evitar; no MVP, os
   dois passos são manuais e a responsabilidade é do operador.
+
+**Nota de revisão (2026-11-25).** A decisão foi reexaminada na revisão de 25/11, diante da
+proposta de autosserviço — o cliente pede a devolução pela conta, dentro do prazo, e o
+administrador confirma, com o estoque reposto na confirmação —, e mantida. A revisão achou
+outra falha: o sistema mandava o cliente a um canal de atendimento que ele não informava em
+lugar nenhum. A correção está no D-52.
 
 ---
 
@@ -2173,7 +2180,8 @@ horas entre esta decisão e a defesa, com quatro entregas de código ainda abert
 
 ## D-47 — Comportamento do checkout
 **Pendência:** — (decisão de comportamento e de implementação) · **Data:** 2026-10-26 ·
-**Complementa:** D-01, D-31, D-46 · **Altera:** `ENTREGAS.md` E2 e E5
+**Complementa:** D-01, D-31, D-46 · **Altera:** `ENTREGAS.md` E2 e E5 ·
+**Revista por:** D-53 (o botão de desistir do pedido, aqui descartado, entra)
 
 **Contexto:** com o gateway retirado (D-46), faltava fixar como o checkout se comporta em
 cada momento — fechar, pagar, recusar, expirar — e como a reserva entra na conta do
@@ -2481,6 +2489,178 @@ tem. E o painel, funcional desde a E7 e a E8, nunca passou por acabamento.
   para depois, para não mexer agora em consulta que funciona.
 - O "ou até N×" da sacola é calculado sobre o total com frete — o mesmo valor que o
   checkout parcela —, então a sacola nunca promete mais parcelas do que o checkout permite.
+
+---
+
+## D-51 — Minha conta: o cliente altera os próprios dados, e o CEP sem entrega é barrado só na compra
+**Pendência:** — (achado da revisão de 25/11) · **Data:** 2026-11-25 ·
+**Complementa:** D-04, D-22, D-47 · **Altera:** `ENTREGAS.md` (E11)
+
+**Contexto:** a revisão de 25/11 encontrou um cliente sem saída. Cadastrado com um CEP que
+nenhuma faixa de frete atende, ele monta a sacola, mas o fechamento recusa o pedido (D-47,
+item 1) e não há tela para corrigir o CEP. O cadastro só confere o formato — 8 dígitos —, e
+nenhuma decisão previa que o cliente alterasse os próprios dados, embora o RF001 prometa o
+acesso do usuário "aos seus respectivos dados" e a LGPD (art. 18, III) dê ao titular o direito
+de corrigir dado desatualizado.
+
+**Decisão:**
+
+1. **Tela "Minha conta" (`/conta`)**, com login. O cliente altera nome, telefone e endereço
+   (CEP, endereço, número, complemento, cidade e UF). CPF e e-mail aparecem, mas não se
+   alteram. **No topo, a conta é um ícone só**, no lugar do link "Loja", que repetia o
+   emblema central — este já leva à vitrine. O nome "Minha conta" fica no `aria-label`, para
+   o leitor de tela, e o traço fica tijolo no hover. **"Entrar" e "Sair" saem do topo:** sem
+   login, o mesmo ícone leva à tela de entrar, pela verificação que a rota já tem, e o login
+   devolve a pessoa a Minha conta; com login, o "Sair" fica na própria Minha conta.
+2. **O cadastro continua conferindo só o formato do CEP.** Se a loja entrega nele, quem
+   responde é a sacola, que já mostra o aviso (D-50, item 12), e o fechamento do pedido, que
+   recusa (D-47, item 1) — os dois momentos em que o CEP de fato importa. O aviso da sacola
+   ganha o link para Minha conta.
+3. **Pedido já fechado não muda** com a alteração: o endereço é o copiado no fechamento
+   (D-22). A tela avisa que o endereço novo vale para os próximos pedidos.
+4. **Uma regra, um lugar.** Os campos comuns ao cadastro e à alteração são conferidos por
+   `Usuario::validarDados()`; o `validarCadastro()` o chama e acrescenta CPF, e-mail, senha e
+   termos. A caixa de endereço dos dois formulários é um arquivo só,
+   `incluir/formulario-endereco.php`.
+5. **A conta alterada é sempre a da sessão**: o `id` vem de `$_SESSION`, nunca do formulário,
+   e ninguém altera a conta de outro mudando um campo escondido.
+
+**Alternativas descartadas:**
+
+- *Recusar no cadastro o CEP sem faixa de frete.* Foi a primeira proposta. Prenderia a conta
+  à tabela de faixas do dia do cadastro, e a conta não serve só para comprar. Avisar no
+  momento em que o CEP importa é mais próximo do que acontece numa loja real.
+- *Restrição no banco para o CEP.* O `CHECK` não consulta outra tabela; seria preciso um
+  gatilho (*trigger*) — regra escondida fora dos modelos.
+- *Alterar também o e-mail.* É o login; exigiria conferir que nenhuma outra conta usa o novo,
+  excluída a própria. Cortado pelo prazo.
+- *Trocar a senha.* Outro formulário, com senha atual, nova e confirmação. Cortado pelo prazo;
+  a perda de senha continua coberta pelo D-15.
+- *Alterar o CPF.* Identifica o comprador para responsabilização (RF001) e não muda.
+- *Copiar a caixa de endereço na página nova.* Nenhum arquivo a mais, mas as mesmas cerca de
+  60 linhas em dois lugares, que deixariam de ser iguais no primeiro ajuste.
+- *"Minha conta" em texto, entre os links da direita.* Foi a primeira versão. A coluna da
+  direita já tinha pedidos, painel, sair e sacola, enquanto o "Loja" da esquerda repetia o
+  emblema.
+- *Ícone com texto, e "Entrar" no lugar dele sem login.* O ícone sozinho deixa o topo mais
+  limpo; e o caminho sem login já existe — a rota exige login e manda para a tela de
+  entrar —, sem um `if` a mais no topo.
+- *Manter "Entrar" e "Sair" no topo, ao lado do ícone.* Seriam duas portas para o mesmo
+  lugar: o ícone já é a entrada da conta, com ou sem login, e sair é ação da conta.
+
+**Consequências:**
+
+- `Usuario::buscar()` passa a trazer CPF, telefone e e-mail; o checkout continua usando só
+  nome e endereço.
+- As mensagens de erro do cadastro mudam de ordem: as de telefone, CEP e estado, conferidas
+  pelo `validarDados()`, vêm antes das de CPF e e-mail. O texto de cada uma não muda.
+- `alterar()` é operação de cadastro, já prevista para toda classe na seção 2.3 do `TCC.md`:
+  a tabela de operações próprias não muda.
+- Quem já está com CEP fora da área sai do impasse sozinho, pela tela nova.
+- O "Sair" que o D-44 transformou em formulário `POST` só muda de lugar, do cabeçalho para
+  Minha conta: continua `POST`, com o token, e o `sair.php` não muda. Na página, é um
+  formulário à parte do de alteração, porque o HTML não aceita formulário dentro de outro.
+
+---
+
+## D-52 — O cliente é avisado de que troca e devolução são pelo atendimento
+**Pendência:** — (achado da revisão de 25/11) · **Data:** 2026-11-25 ·
+**Complementa:** D-18 · **Altera:** `ENTREGAS.md` (E12)
+
+**Contexto:** o D-18 manda o pedido de devolução para um "canal de atendimento", fora do
+sistema, e o administrador o registra. Mas o site não informava canal nenhum: nem no rodapé,
+nem nos pedidos. O texto "Envio & Devolução" do produto dava o prazo, sem dizer com quem
+falar. A revisão de 25/11 também propôs trocar o contorno por autosserviço; o D-18 foi
+mantido (ver a nota de revisão dele), e ficou esta falha para corrigir.
+
+**Decisão:**
+
+1. **O canal é um e-mail**, `ATENDIMENTO_EMAIL` no `config.php`. O sistema só mostra o
+   endereço, num link `mailto:` que abre o programa de e-mail do cliente; não envia nada
+   (D-14).
+2. **O rodapé ganha a coluna "Atendimento"**, em todas as páginas: o e-mail e o prazo de
+   trocas e devoluções.
+3. **Meus pedidos avisa nos pedidos enviados e entregues**: para devolver, escrever ao
+   atendimento dentro do prazo, com o número do pedido.
+4. **O prazo vem de `ARREPENDIMENTO_DIAS`**, a constante do D-18 que até aqui não era usada.
+
+**Alternativas descartadas:**
+
+- *Autosserviço: o cliente pede pela conta e o administrador confirma, com o estoque reposto
+  na confirmação.* Foi a proposta da revisão. Revogaria os itens 2 e 4 do D-18 e mudaria o
+  esquema — uma situação nova, `devolucao_solicitada`, e a data de entrega gravada —, a
+  poucos dias da banca. E o gargalo continua sendo a conferência física da peça, que o
+  sistema não encurta (D-18).
+- *Gravar a data de entrega, para o administrador conferir o prazo.* Uma coluna e um passo a
+  mais na expedição; a data de recebimento já está no rastreio da transportadora, cujo
+  código o pedido guarda.
+- *Telefone ou WhatsApp.* Exigiria inventar um número; o e-mail basta.
+- *O aviso só no texto "Envio & Devolução" do produto.* É conteúdo que o administrador edita,
+  e o cliente que quer devolver procura no pedido, não no produto.
+
+**Consequências:**
+
+- Nova constante no `config.php`, sem a qual o rodapé de todas as páginas quebra: entra
+  também no `config-exemplo.php`.
+- A regra "Arrependimento e devolução" da seção 1.5 do `TCC.md` diz onde o cliente encontra
+  o canal.
+- O sistema continua sem conferir o prazo: quem confere é o administrador, pelo rastreio
+  (D-18).
+
+---
+
+## D-53 — O cliente cancela o próprio pedido que ainda não pagou
+**Pendência:** — (achado da revisão de 26/11) · **Data:** 2026-11-26 ·
+**Revê:** D-47 (alternativa "botão desistir do pedido"), D-18 (o "caso trivial" do
+autosserviço) · **Altera:** `ENTREGAS.md` (E13)
+
+**Contexto:** o D-01 previa duas formas de soltar a reserva: o fim da janela sem
+confirmação, ou o cancelamento explícito. Só a primeira foi feita. O D-47 descartou o botão
+de desistir, e o D-18 tratou o pedido não pago como caso trivial, porque um botão
+"economizaria minutos de espera a quem já desistiu de comprar". A revisão de 26/11 mostrou o
+que esse argumento deixava de fora: a reserva tira as peças da loja para **os outros
+clientes**. Com o Varsity M, que tem uma unidade na carga, quem desiste prende a única peça
+por até 15 minutos sem comprá-la — e o cliente não tinha como desistir, só esperar ou fechar
+outro pedido.
+
+**Decisão:**
+
+1. **Só o pedido aguardando pagamento.** O pedido pago continua cancelado pelo atendimento
+   e registrado pelo administrador (D-18, D-52).
+2. **O botão "Cancelar pedido" fica na tela do pedido** (`/checkout`), abaixo do horário da
+   reserva, em tijolo e longe dos botões de pagamento, como o cancelamento do painel. É
+   `POST`, com o token (D-44).
+3. **`Venda::desistir()` trava o pedido pendente antes de cancelar**, com o mesmo
+   `travarPendente()` do pagamento: se o cliente aprova numa aba e cancela em outra, uma
+   espera a outra, e a segunda não acha mais o pedido aguardando. O cancelamento é o
+   `cancelarPendente()` que o D-31 já usava.
+4. **As peças continuam na sacola** (D-47, item 5), e a página volta para ela com o aviso.
+   A reserva se solta na hora, porque a conta do disponível só considera pedido aguardando
+   (regra 5).
+5. **O pedido cancelado some de Meus pedidos**, como o cancelado pelo D-31: foi tentativa,
+   não compra (D-49, item 7).
+
+**Alternativas descartadas:**
+
+- *Manter só a expiração* (D-47). É a decisão revista: o motivo era o tempo de quem desistiu,
+  e o custo real é a peça presa para os outros.
+- *Conferir com `pendente()` e cancelar, sem transação.* Três linhas a menos; mas, se o
+  pagamento for aprovado em outra aba entre a conferência e o cancelamento, a tela diria
+  "pedido cancelado" de um pedido pago.
+- *O botão também em Meus pedidos, ao lado de "Pagar".* "Pagar" já leva à tela do pedido,
+  onde o botão está.
+- *Pedir confirmação ("tem certeza?").* Sem JavaScript, uma tela a mais — o D-49 recusou o
+  mesmo no painel.
+- *Cancelar também o pedido pago pela conta.* Exige estorno e é o autosserviço que o D-18
+  mantém fora do sistema.
+
+**Consequências:**
+
+- O D-01 passa a se cumprir inteiro: as duas formas de soltar a reserva existem.
+- `Venda` ganha a operação própria `desistir()`, que entra na tabela da seção 2.3 do
+  `TCC.md` e no diagrama de classes (DG-01).
+- Nenhuma mudança no banco: o pedido cancelado pelo cliente é `cancelado` sem pagamento
+  estornado, como o cancelado pelo D-31.
 
 ---
 

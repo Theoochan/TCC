@@ -35,12 +35,16 @@ class Usuario{
     }
 
 
-    //Nome e endereço do cadastro, copiados para a venda no checkout.
+    //Os dados da conta. O checkout copia nome e endereço para a venda;
+    //Minha conta mostra todos (D-51).
     public static function buscar($id){
         $sql =
             'SELECT
                 id,
                 nome,
+                cpf,
+                telefone,
+                email,
                 cep,
                 endereco,
                 numero,
@@ -105,15 +109,41 @@ class Usuario{
     }
 
 
-    //Confere e limpa os dados do formulário de cadastro, sem gravar nada.
-    //Devolve 'erros' (lista vazia = tudo certo) e 'dados' (os valores limpos).
-    public static function validarCadastro($dados){
+    //Altera nome, telefone e endereço da conta. CPF e e-mail não mudam. Pedidos já
+    //fechados guardam o endereço antigo (D-22). Devolve a lista de erros (D-43, D-51).
+    public static function alterar($id, $dados){
+        $validacao = Usuario::validarDados($dados);
+
+        if (count($validacao['erros']) > 0) {
+            return $validacao['erros'];
+        }
+
+        $limpos = $validacao['dados'];
+
+        $sql =
+            'UPDATE usuario SET
+                nome = ?, telefone = ?, cep = ?, endereco = ?,
+                numero = ?, complemento = ?, cidade = ?, uf = ?
+            WHERE id = ?';
+
+        $consulta = conexao()->prepare($sql);
+        $consulta->execute([
+            $limpos['nome'], $limpos['telefone'], $limpos['cep'], $limpos['endereco'],
+            $limpos['numero'], $limpos['complemento'], $limpos['cidade'], $limpos['uf'],
+            $id,
+        ]);
+
+        return [];
+    }
+
+
+    //Confere e limpa os campos que o cliente preenche no cadastro e pode alterar
+    //depois em Minha conta: nome, telefone e endereço (D-51). erros vazio == tudo certo
+    public static function validarDados($dados){
         $erros = [];
 
         $limpos = [
             'nome'        => trim($dados['nome'] ?? ''),
-            'email'       => trim($dados['email'] ?? ''),
-            'cpf'         => apenasDigitos($dados['cpf'] ?? ''),
             'telefone'    => apenasDigitos($dados['telefone'] ?? ''),
             'cep'         => apenasDigitos($dados['cep'] ?? ''),
             'endereco'    => trim($dados['endereco'] ?? ''),
@@ -121,8 +151,6 @@ class Usuario{
             'complemento' => trim($dados['complemento'] ?? ''),
             'cidade'      => trim($dados['cidade'] ?? ''),
             'uf'          => $dados['uf'] ?? '',
-            //A senha não passa por trim: espaço pode ser intencional
-            'senha'       => $dados['senha'] ?? '',
         ];
 
         $obrigatorios = [
@@ -138,6 +166,44 @@ class Usuario{
             }
         }
 
+        if (strlen($limpos['telefone']) !== 10 && strlen($limpos['telefone']) !== 11) {
+            $erros[] = 'Informe o telefone com DDD.';
+        }
+
+        //Só o formato. Se entregamos no CEP, quem responde é a sacola e o
+        //fechamento do pedido, onde o CEP de fato importa (D-51)
+        if (strlen($limpos['cep']) !== 8) {
+            $erros[] = 'O CEP precisa ter 8 dígitos.';
+        }
+
+        if (! in_array($limpos['uf'], listaUfs(), true)) {
+            $erros[] = 'Escolha o estado.';
+        }
+
+        //Complemento vazio é gravado como NULL: a coluna aceita, e "não há" é NULL
+        if ($limpos['complemento'] === '') {
+            $limpos['complemento'] = null;
+        }
+
+        return [
+            'erros' => $erros,
+            'dados' => $limpos,
+        ];
+    }
+
+
+    //Confere e limpa o formulário de cadastro: os campos que Minha conta também
+    //altera, pelo validarDados(), e mais CPF, e-mail, senha e termos. erros vazio == tudo certo
+    public static function validarCadastro($dados){
+        $validacao = Usuario::validarDados($dados);
+        $erros     = $validacao['erros'];
+        $limpos    = $validacao['dados'];
+
+        $limpos['cpf']   = apenasDigitos($dados['cpf'] ?? '');
+        $limpos['email'] = trim($dados['email'] ?? '');
+        //A senha não passa por trim: espaço pode ser intencional
+        $limpos['senha'] = $dados['senha'] ?? '';
+
         $erroCpf = Usuario::validarCpf($limpos['cpf']);
         if ($erroCpf !== '') {
             $erros[] = $erroCpf;
@@ -146,18 +212,6 @@ class Usuario{
         $erroEmail = Usuario::validarEmail($limpos['email']);
         if ($erroEmail !== '') {
             $erros[] = $erroEmail;
-        }
-
-        if (strlen($limpos['telefone']) !== 10 && strlen($limpos['telefone']) !== 11) {
-            $erros[] = 'Informe o telefone com DDD.';
-        }
-
-        if (strlen($limpos['cep']) !== 8) {
-            $erros[] = 'O CEP precisa ter 8 dígitos.';
-        }
-
-        if (! in_array($limpos['uf'], listaUfs(), true)) {
-            $erros[] = 'Escolha o estado.';
         }
 
         //mb_strlen conta letras; strlen contaria bytes, e "ç" vale dois
@@ -171,11 +225,6 @@ class Usuario{
 
         if (! isset($dados['termos'])) {
             $erros[] = 'É preciso aceitar os termos para criar a conta.';
-        }
-
-        //Complemento vazio é gravado como NULL: a coluna aceita, e "não há" é NULL
-        if ($limpos['complemento'] === '') {
-            $limpos['complemento'] = null;
         }
 
         return [

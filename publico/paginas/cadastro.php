@@ -6,6 +6,7 @@
 $titulo = 'Criar conta';
 $estreita = true; //Tela de formulário ou de texto: largura estreita (D-50)
 $erros  = [];
+$valores = $_POST; //A caixa de endereço é repreenchida com o que foi enviado (D-51)
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $erros = Usuario::cadastrar($_POST);
@@ -79,66 +80,7 @@ require __DIR__ . '/../../incluir/topo.php';
         </div>
     </section>
 
-    <section class="bg-[#e8dcc0] px-6 py-8">
-        <h2 class="titulo text-3xl font-bold mb-7">Endereço</h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-x-6 gap-y-8 mb-8">
-            <label class="flex flex-col gap-2">
-                <span class="italic text-xs text-[#0f1e3d]/55">CEP</span>
-                <input type="text" name="cep" required inputmode="numeric"
-                       placeholder="00000-000"
-                       value="<?= escapar($_POST['cep'] ?? '') ?>"
-                       class="campo placeholder:text-[#0f1e3d]/30">
-            </label>
-
-            <label class="flex flex-col gap-2">
-                <span class="italic text-xs text-[#0f1e3d]/55">Endereço</span>
-                <input type="text" name="endereco" required
-                       placeholder="Rua, avenida"
-                       value="<?= escapar($_POST['endereco'] ?? '') ?>"
-                       class="campo placeholder:text-[#0f1e3d]/30">
-            </label>
-
-            <label class="flex flex-col gap-2">
-                <span class="italic text-xs text-[#0f1e3d]/55">Número</span>
-                <input type="text" name="numero" required
-                       value="<?= escapar($_POST['numero'] ?? '') ?>"
-                       class="campo">
-            </label>
-
-            <label class="flex flex-col gap-2">
-                <span class="italic text-xs text-[#0f1e3d]/55">Complemento (opcional)</span>
-                <input type="text" name="complemento"
-                       placeholder="Apartamento, bloco"
-                       value="<?= escapar($_POST['complemento'] ?? '') ?>"
-                       class="campo placeholder:text-[#0f1e3d]/30">
-            </label>
-        </div>
-
-        <!-- Cidade larga e estado estreito: a ordem inversa da linha de cima -->
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_180px] gap-x-6 gap-y-8">
-            <label class="flex flex-col gap-2">
-                <span class="italic text-xs text-[#0f1e3d]/55">Cidade</span>
-                <input type="text" name="cidade" required
-                       value="<?= escapar($_POST['cidade'] ?? '') ?>"
-                       class="campo">
-            </label>
-
-            <label class="flex flex-col gap-2">
-                <span class="italic text-xs text-[#0f1e3d]/55">Estado</span>
-                <select name="uf" required
-                        class="campo">
-                    <option value="">Escolha</option>
-                    <?php foreach (listaUfs() as $sigla): ?>
-                        <option value="<?= escapar($sigla) ?>"
-                            <?= ($_POST['uf'] ?? '') === $sigla ? 'selected' : '' ?>>
-                            <?= escapar($sigla) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-        </div>
-    </section>
+    <?php require __DIR__ . '/../../incluir/formulario-endereco.php'; ?>
 
     <section class="bg-[#e8dcc0] px-6 py-8">
         <h2 class="titulo text-3xl font-bold mb-7">Acesso</h2>

@@ -83,14 +83,24 @@ if (estaLogado()) {
      o espaço que sobra, e o rodapé fica no fim da tela mesmo em página curta. -->
 <body class="bg-[#f4ecd8] text-[#0f1e3d] min-h-screen flex flex-col">
 
-<!-- Três colunas no computador: loja e busca | marca | conta e sacola.
+<!-- Três colunas no computador: conta e busca | marca | pedidos e sacola.
      No celular vira uma coluna: a marca sobe (order-first) e os links
      quebram linha (flex-wrap) em vez de sair da tela. -->
 <header class="bg-[#0f1e3d] text-[#f4ecd8] px-6 md:px-8 py-5
                flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
 
     <nav class="rotulo flex flex-wrap items-center justify-center md:justify-start gap-6 text-xs uppercase tracking-[0.16em]">
-        <a href="/" class="hover:underline">Loja</a>
+        <!-- A conta fica onde era "Loja": o emblema do centro já leva à vitrine (D-51).
+             Só o ícone, desenhado aqui mesmo como o emblema; o aria-label é o nome que
+             o leitor de tela lê. Sem login, a rota /conta leva à tela de entrar.
+             No hover o traço fica tijolo: ele usa a cor do texto (currentColor). -->
+        <a href="/conta" aria-label="Minha conta" class="hover:text-[#a63a2a]">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21 C4 16.5 7.5 14 12 14 C16.5 14 20 16.5 20 21"/>
+            </svg>
+        </a>
         <form method="get" action="/">
             <input
                 type="search" name="busca"
@@ -110,23 +120,13 @@ if (estaLogado()) {
     </a>
 
     <nav class="rotulo flex flex-wrap items-center justify-center md:justify-end gap-6 text-xs uppercase tracking-[0.16em]">
+        <!-- Entrar e Sair não ficam aqui (D-51): sem login, o ícone da conta leva à
+             tela de entrar; com login, o Sair está em Minha conta -->
         <?php if (estaLogado()): ?>
             <a href="/pedidos" class="hover:underline">Meus pedidos</a>
             <?php if (ehAdmin()): ?>
                 <a href="/admin" class="hover:underline">Painel</a>
             <?php endif; ?>
-            <!-- Sair é POST, não link: link pode ser disparado por outro site
-                 com uma simples <img>. Como POST, passa pela verificação de
-                 CSRF do index.php. O botão imita os links ao lado. -->
-            <form method="post" action="/sair">
-                <input type="hidden" name="token" value="<?= escapar(tokenCsrf()) ?>">
-                <button type="submit"
-                        class="uppercase tracking-[0.16em] cursor-pointer hover:underline">
-                    Sair
-                </button>
-            </form>
-        <?php else: ?>
-            <a href="/entrar" class="hover:underline">Entrar</a>
         <?php endif; ?>
 
         <a href="/sacola" class="hover:underline">

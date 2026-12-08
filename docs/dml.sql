@@ -20,17 +20,27 @@
 -- sistema em funcionamento. Criá-los à mão esconderia defeito.
 -- ═══════════════════════════════════════════════════════════════
 
+-- O cliente mysql do Windows declara o texto como CP850, a codificação
+-- do console; sem esta linha, "é" é gravado como "├®". Ela avisa o
+-- servidor que este arquivo é UTF-8.
+SET NAMES utf8mb4;
+
 USE wonner;
 
 -- ───────────────────────────────────────────────────────────────
 -- Para recarregar do zero, remova o comentário do bloco abaixo.
 -- A ordem é a INVERSA da inserção: primeiro os filhos, depois os
--- pais, senão a chave estrangeira impede a exclusão.
+-- pais, senão a chave estrangeira impede a exclusão. Pagamentos,
+-- pedidos e sacolas nascem do sistema em uso, e saem primeiro.
 --
+-- DELETE FROM pagamento;
+-- DELETE FROM venda_item;
+-- DELETE FROM venda;
+-- DELETE FROM carrinho_item;
 -- DELETE FROM entrada_estoque;
 -- DELETE FROM imagem_produto;
--- DELETE FROM carrinho_item;
 -- DELETE FROM variante_produto;
+-- DELETE FROM produto_cor;
 -- DELETE FROM produto;
 -- DELETE FROM categoria;
 -- DELETE FROM cor;
@@ -139,7 +149,7 @@ INSERT INTO produto_cor (produto_id, cor_id) VALUES
 INSERT INTO variante_produto (id, produto_id, cor_id, sku, tamanho, qtd_estoque, situacao) VALUES
 -- Varsity "Rivalry" Wool · Creme/Navy
 ( 1, 1, 3, 'WNR-VJR-P-CN',   'P',   5, 'ativo'),
-( 2, 1, 3, 'WNR-VJR-M-CN',   'M',   3, 'ativo'),
+( 2, 1, 3, 'WNR-VJR-M-CN',   'M',   1, 'ativo'),   -- peça única: reserva, disputa e cancelamento (D-53)
 ( 3, 1, 3, 'WNR-VJR-G-CN',   'G',   4, 'ativo'),
 ( 4, 1, 3, 'WNR-VJR-GG-CN',  'GG',  0, 'ativo'),   -- esgotado
 
@@ -185,8 +195,8 @@ INSERT INTO variante_produto (id, produto_id, cor_id, sku, tamanho, qtd_estoque,
 -- A imagem pertence ao produto e é qualificada pela cor, não pelo
 -- tamanho: a foto do moletom navy é a mesma em P, M, G e GG.
 --
--- Os arquivos ainda não existem em publico/uploads — são os nomes
--- previstos. A vitrine deve tratar imagem ausente sem quebrar.
+-- Os arquivos estão em publico/uploads e são versionados (D-40). Se
+-- algum faltar, a vitrine mostra a imagem de reserva, sem quebrar (D-42).
 
 INSERT INTO imagem_produto (produto_id, cor_id, arquivo, ordem) VALUES
 -- Varsity · Creme/Navy · duas fotos, para exercitar a galeria
@@ -222,7 +232,7 @@ INSERT INTO imagem_produto (produto_id, cor_id, arquivo, ordem) VALUES
 
 INSERT INTO entrada_estoque (variante_produto_id, qtde, motivo, observacao) VALUES
 ( 1,  5, 'compra', 'Produção inicial'),
-( 2,  3, 'compra', 'Produção inicial'),
+( 2,  1, 'compra', 'Produção inicial'),
 ( 3,  4, 'compra', 'Produção inicial'),
 ( 5,  8, 'compra', 'Produção inicial'),
 ( 6, 12, 'compra', 'Produção inicial'),

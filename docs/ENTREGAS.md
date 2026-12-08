@@ -55,6 +55,11 @@ responde 404; arquivos estáticos são servidos.
 **Verificar:** derrubar e recriar o banco do zero com um comando; a home continua
 funcionando.
 
+*Corrigido em 30/11: o `dml.sql` ganhou `SET NAMES utf8mb4` — sem ele, a carga pelo console
+do Windows gravava os acentos errados ("Bon├®" no lugar de "Boné"). O Varsity M passou a ter
+uma unidade, a peça única da demonstração (D-53), e o bloco de recarga comentado ganhou
+`produto_cor`, `venda`, `venda_item` e `pagamento`, na ordem que a chave estrangeira aceita.*
+
 ---
 
 ## E2 — Catálogo · G ✅
@@ -302,6 +307,94 @@ Corre em paralelo, não depende de código.
 
 ---
 
+## E11 — Minha conta · P ✅
+
+Achado da revisão de 25/11 (D-51): o cliente cadastrado com CEP fora das faixas de frete não
+conseguia fechar pedido nem corrigir o CEP.
+
+| | |
+|---|---|
+| **Requisitos** | RF001 cadastro e autenticação — acesso do usuário aos próprios dados |
+| **Models** | Usuario |
+
+- [x] Tela `/conta`, com login: altera nome, telefone e endereço; CPF e e-mail só aparecem.
+  No topo, um ícone no lugar do link "Loja", que repetia o emblema; "Entrar" e "Sair" saem
+  do topo — sem login, o ícone leva à tela de entrar, e o "Sair" fica em Minha conta (D-51)
+- [x] Conferência comum ao cadastro e à alteração em `Usuario::validarDados()`; o cadastro
+  continua conferindo só o formato do CEP
+- [x] Caixa de endereço num arquivo só, `incluir/formulario-endereco.php`, usada pelo
+  cadastro e por Minha conta
+- [x] O aviso de CEP sem entrega, na sacola, leva a Minha conta
+- [x] Pedido já fechado mantém o endereço copiado (D-22)
+
+**Demonstra:** o cliente com CEP fora da área vê o aviso na sacola, corrige o CEP em Minha
+conta e fecha o pedido.
+
+**Verificar:**
+- [x] alterar com CEP de 7 dígitos ou telefone sem DDD → a tela volta com os erros e com o
+  que foi digitado
+- [x] o pedido fechado antes da alteração continua com o endereço antigo
+- [x] o cadastro de conta nova continua funcionando, com as mesmas mensagens de erro
+- [x] sem login, o ícone leva a "Entrar" e, depois do login, a Minha conta; o "Sair" de
+  Minha conta encerra a sessão
+
+---
+
+## E12 — Devolução pelo atendimento · P ✅
+
+Achado da revisão de 25/11 (D-52): o D-18 manda o cliente pedir a devolução por um canal de
+atendimento que o site não informava. O contorno do D-18 foi mantido — o cliente pede pelo
+atendimento e o administrador registra —; o autosserviço proposto na revisão ficou como
+alternativa descartada.
+
+| | |
+|---|---|
+| **Requisitos** | RF011 consultar pedidos · RF013 processar pedido (ocorrências) |
+| **Fecha no documento** | regra "Arrependimento e devolução" da seção 1.5 |
+
+- [x] `ATENDIMENTO_EMAIL` no `config.php` e no `config-exemplo.php`
+- [x] Coluna "Atendimento" no rodapé: o e-mail, num link `mailto:`, e o prazo de trocas e
+  devoluções
+- [x] Em Meus pedidos, nos pedidos enviados e entregues, o aviso de como pedir a devolução
+- [x] O prazo exibido vem de `ARREPENDIMENTO_DIAS` (D-18)
+
+**Demonstra:** o cliente com um pedido entregue vê, no próprio pedido, a quem escrever e até
+quando; o administrador registra a devolução na fila, como na E8.
+
+**Verificar:**
+- [x] o rodapé mostra o atendimento em todas as páginas, também no celular
+- [x] o aviso aparece só nos pedidos enviados e entregues
+- [x] o clique no e-mail abre o programa de e-mail com o endereço preenchido
+
+---
+
+## E13 — Cancelar pedido não pago · P ✅
+
+Achado da revisão de 26/11 (D-53): o cliente que desistia só podia esperar a reserva vencer,
+e a peça ficava presa para os outros clientes por até 15 minutos.
+
+| | |
+|---|---|
+| **Requisitos** | RF004 realizar compra |
+| **Models** | Venda |
+
+- [x] `Venda::desistir()`: trava o pedido pendente, como o pagamento, e cancela com o
+  `cancelarPendente()` do D-31
+- [x] Botão "Cancelar pedido" na tela do pedido, por `POST`, na rota `/checkout/cancelar`
+- [x] Depois de cancelar, volta à sacola com as peças nela e o aviso
+
+**Demonstra:** fechar um pedido com o Varsity M (uma unidade), cancelar, e ver o tamanho
+voltar a ficar disponível na hora, sem esperar os 15 minutos.
+
+**Verificar:**
+- [x] cancelar → o pedido some de Meus pedidos e as peças continuam na sacola
+- [x] com uma peça só em estoque, outro cliente consegue reservá-la logo depois do
+  cancelamento
+- [x] pedido já pago não é cancelado pelo botão: a página responde que não há pedido
+  aguardando
+
+---
+
 ## Ordem e dependências
 
 ```
@@ -312,6 +405,9 @@ E0 ✅ ──> E1 ✅ ──> E2 ✅ ──────────> E9 ✅
                                  └─────────┴───> E7 ✅ ──> E8 ✅
 
 E10 corre em paralelo, a qualquer momento
+E11 ✅ depende de E3 (conta) e de E4 (o aviso da sacola)
+E12 ✅ depende de E6 (meus pedidos) e de E8 (o registro da devolução)
+E13 ✅ depende de E5 (o pedido e a trava do pagamento)
 ```
 
 `E5` depende de `E4` (precisa de carrinho), de `E3` (precisa de usuário) e das faixas de

@@ -79,7 +79,9 @@ $rotas = [
     '/checkout'         => 'paginas/checkout.php',
     '/checkout/abrir'   => 'paginas/checkout/abrir.php',
     '/checkout/pagar'   => 'paginas/checkout/pagar.php',
+    '/checkout/cancelar' => 'paginas/checkout/cancelar.php',
     '/pedidos'   => 'paginas/pedidos.php',
+    '/conta'     => 'paginas/conta.php',
 
     // Painel
     '/admin'                   => 'paginas/admin/inicio.php',
@@ -135,6 +137,11 @@ if (str_starts_with($caminho, '/checkout')) {
 
 // Os pedidos são da conta
 if (str_starts_with($caminho, '/pedidos')) {
+    require __DIR__ . '/../incluir/protegido.php';
+}
+
+// Os dados são de quem entrou (D-51)
+if (str_starts_with($caminho, '/conta')) {
     require __DIR__ . '/../incluir/protegido.php';
 }
 

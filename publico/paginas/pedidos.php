@@ -40,6 +40,16 @@ require __DIR__ . '/../../incluir/topo.php';
                         <?php endif; ?>
                     </p>
 
+                    <!-- Devolução pelo atendimento (D-18, D-52): o sistema não recebe o pedido
+                         de devolução; ele diz ao cliente onde pedir -->
+                    <?php if ($pedido['situacao'] === 'enviado' || $pedido['situacao'] === 'entregue'): ?>
+                        <p class="italic text-sm text-[#0f1e3d]/65 mt-2">
+                            Para devolver, escreva para
+                            <a href="mailto:<?= escapar(ATENDIMENTO_EMAIL) ?>" class="underline underline-offset-4"><?= escapar(ATENDIMENTO_EMAIL) ?></a>
+                            em até <?= escapar(ARREPENDIMENTO_DIAS) ?> dias corridos do recebimento, com o número do pedido.
+                        </p>
+                    <?php endif; ?>
+
                     <?php if ($pedido['situacao'] === 'aguardando_pagamento'): ?>
                         <p class="text-sm text-[#a63a2a] mt-1 mb-3">
                             Reservado até <?= escapar(date('H:i', strtotime($pedido['reserva_expira_em']))) ?>

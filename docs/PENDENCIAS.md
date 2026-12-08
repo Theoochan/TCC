@@ -97,7 +97,7 @@ EXPORTAR` e `FIM DA SEÇÃO DE TRABALHO`.
 
 Ainda não começados. Material que já existe pronto para virar slide:
 
-- `DECISOES.md` — 50 decisões com alternativas descartadas; a seção "Alternativas
+- `DECISOES.md` — 53 decisões com alternativas descartadas; a seção "Alternativas
   descartadas" de cada uma responde a "por que não fizeram de outro jeito?"
 - `D-38` — o padrão de projeto adotado (Table Data Gateway, Fowler), com a comparação
   contra modelo único e contra agregados de DDD
@@ -138,6 +138,9 @@ do `TCC.md` já está atualizada; falta o diagrama no Astah acompanhar.
 `Pagamento` perdeu `iniciarCobranca()`, `confirmar()` e `expirar()`, que eram do gateway
 (D-46), e ganhou `registrar()`. `confirmar()` passou de `Pagamento` para `Venda` porque
 altera quatro tabelas (D-38, D-47).
+
+**E13 (2026-11-26):** `Venda` ganhou `desistir()` — o cliente cancela o pedido que ainda não
+pagou (D-53). A tabela da 2.3 no `TCC.md` já está atualizada; falta o diagrama no Astah.
 
 ### DG-02 ⚪ Diagrama de casos de uso ausente
 A seção 2.2 tem apenas o parágrafo teórico, e a 1.4.1 afirma que cada requisito "inclui

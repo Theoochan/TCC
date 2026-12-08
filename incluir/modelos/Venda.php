@@ -40,11 +40,11 @@ class Venda{
 
     //Aprova o pagamento do pedido pendente: grava a tentativa aprovada, baixa o
     //estoque, tira da sacola o que foi comprado e marca o pedido como pago — tudo
-    //numa transação (regra 8). Devolve a lista de erros (D-43).
+    //numa transação. Devolve a lista de erros.
     public static function confirmar($usuario_id, $metodo, $parcelas){
         conexao()->beginTransaction();
 
-        //Idempotência (D-46): só acha o pedido se ele AINDA estiver aguardando.
+        //Idempotência: só acha o pedido se ele AINDA estiver aguardando.
         //Dois cliques em "aprovar": o segundo espera a trava do primeiro e, quando
         //lê, o pedido já está pago — não acha nada e para aqui.
         $venda = Venda::travarPendente($usuario_id);
@@ -71,6 +71,27 @@ class Venda{
 
         CarrinhoItem::descontarComprados($usuario_id, $itens);
         Venda::marcarPago($venda['id']);
+
+        conexao()->commit();
+        return [];
+    }
+
+
+    //O cliente desiste do pedido que ainda não pagou (D-01, D-53): a reserva se solta
+    //na hora, e as peças, que continuam na sacola, voltam a ficar disponíveis para os
+    //outros clientes. Devolve a lista de erros (D-43).
+    public static function desistir($usuario_id){
+        conexao()->beginTransaction();
+
+        //A mesma trava do pagamento: se o cliente aprova numa aba e cancela em outra,
+        //uma espera a outra, e a segunda não acha mais o pedido aguardando
+        $venda = Venda::travarPendente($usuario_id);
+        if ($venda === null) {
+            conexao()->rollBack();
+            return ['Você não tem pedido aguardando pagamento.'];
+        }
+
+        Venda::cancelarPendente($usuario_id);
 
         conexao()->commit();
         return [];
@@ -240,8 +261,8 @@ class Venda{
     }
 
 
-    //D-31: um pedido não pago por cliente. O anterior é cancelado.
-    //Chamado só dentro de Venda::abrirCheckout().
+    //Cancela o pedido não pago do cliente. Chamado dentro de Venda::abrirCheckout(),
+    //que troca o pedido anterior pelo novo (D-31), e de Venda::desistir() (D-53).
     public static function cancelarPendente($usuario_id){
         $sql =
             'UPDATE venda SET situacao = \'cancelado\'
@@ -283,7 +304,7 @@ class Venda{
 
 
     //O pedido pendente do cliente, TRAVADO até o fim da transação, ou null.
-    //Chamado só dentro de Venda::confirmar().
+    //Chamado dentro de Venda::confirmar() e de Venda::desistir().
     public static function travarPendente($usuario_id){
         $sql =
             'SELECT

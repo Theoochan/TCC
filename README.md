@@ -68,7 +68,7 @@ MySQL**:
 
 ```sql
 UPDATE usuario
-   SET senha = 'cole-o-hash-aqui'
+   SET senha = '$2y$12$ROn3CU8W8ZAxweRHE4Pjku0AipZpzuu6gWNvrZacmeRSkRSWcFlWy'
  WHERE email = 'admin@wonner.com.br';
 ```
 
@@ -134,8 +134,8 @@ usa `prepare()` e `execute()`, nunca concatenação.
 | Arquivo | Conteúdo |
 |---|---|
 | [docs/TCC.md](docs/TCC.md) | o documento, versão corrente |
-| [docs/DECISOES.md](docs/DECISOES.md) | 50 decisões, com as alternativas descartadas |
+| [docs/DECISOES.md](docs/DECISOES.md) | 53 decisões, com as alternativas descartadas |
 | [docs/PENDENCIAS.md](docs/PENDENCIAS.md) | o que falta decidir |
-| [docs/ENTREGAS.md](docs/ENTREGAS.md) | as onze entregas até o MVP |
+| [docs/ENTREGAS.md](docs/ENTREGAS.md) | as catorze entregas até o MVP |
 | [docs/ddl.sql](docs/ddl.sql) | criação do banco |
 | [docs/diagramas/modelo-dados.html](docs/diagramas/modelo-dados.html) | referência visual do modelo |

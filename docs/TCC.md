@@ -567,7 +567,10 @@ Para este sistema, serão definidas as seguintes regras de negócio abaixo:
 - A solicitação é feita por canal de atendimento e registrada no sistema pelo
   administrador: `cancelado` quando o pedido ainda não foi enviado, `devolvido` quando já
   havia sido;
-- O cancelamento de pedido ainda não pago libera a reserva de estoque;
+- O canal de atendimento é informado ao cliente no rodapé do site e junto aos pedidos
+  enviados e entregues;
+- O cliente pode cancelar o próprio pedido ainda não pago, na tela do pedido, o que libera
+  a reserva de estoque na hora;
 - O estorno do valor é realizado junto ao provedor de pagamento, cabendo ao sistema
   registrar a situação `estornado` do respectivo pagamento;
 - A reentrada do item devolvido em estoque é decidida pelo administrador e registrada como
@@ -712,7 +715,7 @@ de negócio.
 | ImagemProduto | — |
 | FaixaFrete | `calcularPara(cep)` |
 | CarrinhoItem | `incluir()`, `alterarQuantidade()`, `remover()`, `total()`, `aviso()`, `avisoEstoque()` |
-| Venda | `abrirCheckout()`, `confirmar()`, `calcularTotal()`, `expirar()`, `avancarSituacao()`, `registrarEnvio()`, `cancelar()`, `devolver()` |
+| Venda | `abrirCheckout()`, `confirmar()`, `desistir()`, `calcularTotal()`, `expirar()`, `avancarSituacao()`, `registrarEnvio()`, `cancelar()`, `devolver()` |
 | VendaItem | `calcularSubtotal()` |
 | Pagamento | `registrar()`, `recusar()`, `estornar()`, `parcelasPermitidas()` |
 | EntradaEstoque | `registrar()` |

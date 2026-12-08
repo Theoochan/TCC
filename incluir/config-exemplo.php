@@ -41,6 +41,10 @@ const PARCELA_MINIMA = 50.00;
 // D-18: prazo de arrependimento em dias corridos (CDC art. 49).
 const ARREPENDIMENTO_DIAS = 7;
 
+// D-18 / D-52: o canal de atendimento, por onde o cliente pede troca, devolução ou
+// cancelamento. O sistema só mostra o endereço; não envia e-mail (D-14).
+const ATENDIMENTO_EMAIL = 'atendimento@wonner.com.br';
+
 // D-20: versão dos termos aceitos no cadastro, gravada em usuario.versao_termos.
 // O texto da versão ainda não existe — pendência DOC-08.
 const TERMOS_VERSAO = '1.0';

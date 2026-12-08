@@ -89,8 +89,12 @@ require __DIR__ . '/../../incluir/topo.php';
             </div>
             <p class="italic text-sm text-[#0f1e3d]/65">até <?= escapar($resumo['frete']['prazo_dias']) ?> dias úteis</p>
         <?php else: ?>
-            <!-- O botão continua: quem recusa é o Venda::abrirCheckout(), com a mesma mensagem -->
-            <p class="text-sm text-[#a63a2a]">Ainda não entregamos no CEP do seu cadastro.</p>
+            <!-- O botão continua: quem recusa é o Venda::abrirCheckout(), com a mesma mensagem.
+                 O CEP se corrige em Minha conta (D-51). -->
+            <p class="text-sm text-[#a63a2a]">
+                Ainda não entregamos no CEP do seu cadastro.
+                <a href="/conta" class="underline underline-offset-4">Altere o CEP em Minha conta</a>.
+            </p>
         <?php endif; ?>
 
         <div class="flex justify-between items-baseline border-t border-[#0f1e3d]/25 mt-5 pt-5">
